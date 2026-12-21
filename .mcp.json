@@ -1,0 +1,25 @@
+{
+  "mcpServers": {
+    "aftereffects": {
+      "type": "stdio",
+      "command": "npx",
+      "args": [
+        "-y",
+        "@kumoproductions/mcp-aftereffects"
+      ],
+      "env": {
+        "AE_MCP_EXE": "C:/Program Files/Adobe/Adobe After Effects 2024/Support Files/AfterFX.exe"
+      }
+    },
+    "gotmotion": {
+      "type": "stdio",
+      "command": "node",
+      "args": [
+        "src/server.ts"
+      ],
+      "env": {
+        "AE_MCP_EXE": "C:/Program Files/Adobe/Adobe After Effects 2024/Support Files/AfterFX.exe"
+      }
+    }
+  }
+}

@@ -1,0 +1,17 @@
+{
+  "_about": "The rules GotMotion animates with. Distances are fractions of the character's leg length, angles are degrees. Draft values: replace them with the animator's own judgment.",
+  "framesPerCycle": {
+    "why": "Two steps. Small characters step quickly, big ones slowly. For 24 fps.",
+    "small": 20, "average": 24, "large": 32
+  },
+  "stride": { "why": "How far apart the feet are when the front heel lands.", "value": 0.62 },
+  "legStretch": { "why": "Nearly straight, but never fully locked, so the knees don't pop.", "value": 0.99 },
+  "downDip": { "why": "Just after the heel lands, the body sinks as the leg takes the weight.", "value": 0.25 },
+  "footLift": { "why": "High enough to clear the ground, low enough to look relaxed.", "value": 0.15 },
+  "heelStrike": { "why": "Toes up as the heel lands, then the foot slaps flat.", "value": 20 },
+  "pushOff": { "why": "The heel peels up before the foot leaves the ground.", "value": 25 },
+  "armSwing": { "why": "Arms swing opposite to the legs to keep balance.", "value": 22 },
+  "elbowBend": { "why": "A soft bend that closes a little as the arm comes forward.", "value": 18 },
+  "drag": { "why": "Forearm, hand and head arrive late, so the motion feels loose. Fraction of a cycle.", "value": 0.07 },
+  "lean": { "why": "A slight lean in the walking direction.", "value": 2 }
+}

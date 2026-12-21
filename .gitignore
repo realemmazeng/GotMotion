@@ -1,0 +1,23 @@
+node_modules/
+*.log
+logs/
+tmp/
+runtime/
+.env
+.DS_Store
+
+# Personal Claude Code settings
+.claude/settings.local.json
+
+# After Effects auto-saves, and project files (check the rig's license before sharing one)
+Adobe After Effects Auto-Save/
+*.aep
+
+# Generated After Effects scripts
+out/
+
+# Artwork that isn't ours to share
+*.ai
+
+# Old files kept on this computer only
+archive/
