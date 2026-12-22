@@ -29,7 +29,7 @@ function setup({ animated = false } = {}) {
   const desk = {
     find: async () => ({ info: { sprites: [{ file: "a.ai", savedGuide: "Hero" }] } }),
     map: async () => { did.push("map"); return { info: { comp: "Hero", layers: 12 } }; },
-    chosen: () => choice, refused: () => refusal, forget: () => { choice = undefined; refusal = undefined; }, startFresh: () => {},
+    chosen: () => choice, refused: () => refusal, verdict: () => undefined, forget: () => { choice = undefined; refusal = undefined; }, startFresh: () => {},
     animate: async (_: string, replace = false, plan?: MotionPlan) => {
       if (animated && !replace) throw new Error("It is already animated.");
       did.push(plan ? `animate ${plan.action}` : "walk");

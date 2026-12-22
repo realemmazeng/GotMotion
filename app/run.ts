@@ -9,7 +9,7 @@ import { BridgeClient } from "./ae.ts";
 import { SpriteDesk } from "./sprite.ts";
 
 export interface Screen { say(text: string): void; ask(question: string): Promise<string> }
-export type Desk = Pick<SpriteDesk, "find" | "map" | "animate" | "chosen" | "refused" | "forget" | "startFresh">;
+export type Desk = Pick<SpriteDesk, "find" | "map" | "animate" | "chosen" | "refused" | "verdict" | "forget" | "startFresh">;
 /** Works out the cuts for a new sprite and saves them. */
 export type Cutter = (file: string, say: (text: string) => void) => Promise<void>;
 /** Has Claude plan, test and choose a motion for a mapped character. */
@@ -81,8 +81,9 @@ File: ${JSON.stringify(file)}
 
 Nobody can answer questions, so make every decision yourself. Follow "Animating any action".
 Call see_character first. Decide who this character is and how they would do this action, then write a motion plan and test it.
-If the test lists problems, fix them. If it passes, study the picture as an animator would and improve it.
-Test up to 6 times, then call choose_motion with your best planId. Do not copy the regular walk or an earlier plan: make choices for this character and this action.
+If the test lists problems, fix them. If it passes, a separate judge scores it and names its biggest flaw.
+Weigh the judge's flaw against your own view of the picture, fix what you agree with, and test again.
+Test up to 6 times, then call choose_motion with your best planId, normally the one the judge scored highest. Do not copy the regular walk or an earlier plan: make choices for this character and this action.
 If the action needs something this sprite doesn't have, such as a back view, separate face parts, a prop or a hand drawn apart from the arm,
 call cant_animate with the reason and what is missing, instead of choosing. Do your best version when the action only needs adapting, not when it would be unrecognisable.`;
 
@@ -90,6 +91,15 @@ call cant_animate with the reason and what is missing, instead of choosing. Do y
 export function progress(line: string, seen: { tests: number }): string | null {
   let event: any;
   try { event = JSON.parse(line); } catch { return null; }
+  // A tool result: show the judge's score when there is one.
+  if (event.type === "user") {
+    for (const block of event.message?.content ?? []) {
+      for (const part of Array.isArray(block?.content) ? block.content : []) {
+        try { const score = JSON.parse(part.text ?? "").judge?.overall; if (score) return `  The judge scored it ${score}/10`; } catch { /* not JSON */ }
+      }
+    }
+    return null;
+  }
   if (event.type !== "assistant") return null;
   const calls: { name: string; input: any }[] = (event.message?.content ?? []).filter((c: any) => c.type === "tool_use");
   const steps = calls.flatMap(({ name, input }) => {

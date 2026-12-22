@@ -8,6 +8,7 @@ import { DemoClient } from "./demo-rig.ts";
 import { SIZES } from "./gait.ts";
 import { ROLES } from "./rig.ts";
 import { Session } from "./session.ts";
+import { askJudge } from "./judge.ts";
 import { SpriteDesk, type Answer } from "./sprite.ts";
 
 const demo = process.env.GOTMOTION_DEMO === "1";
@@ -74,7 +75,8 @@ server.registerTool("undo_change", {
   description: "Remove the last walk GotMotion added and restore the original pose. Refuses if it was edited since.",
 }, () => reply(() => session.undo()));
 
-const sprites = new SpriteDesk((code) => ae.script(code));
+// The demo has no Claude to ask, so it runs without a judge.
+const sprites = new SpriteDesk((code) => ae.script(code), undefined, demo ? undefined : askJudge);
 async function show(run: () => Answer | Promise<Answer>) {
   try {
     const { info, image } = await run();
@@ -143,7 +145,7 @@ server.registerTool("see_character", {
 }, (a) => show(() => sprites.see(a.file)));
 
 server.registerTool("test_motion", {
-  description: "Check a motion plan for anything that would break the animation, then draw nine moments of it. Changes nothing in After Effects.",
+  description: "Check a motion plan for anything that would break the animation, draw nine moments of it, and get a score and the biggest flaw from a separate judge. Changes nothing in After Effects.",
   inputSchema: { file, plan },
   annotations: readOnly,
 }, (a) => show(() => sprites.testMotion(a.file, a.plan)));

@@ -94,3 +94,20 @@ test("find, map and animate a new character in After Effects", async () => {
   await assert.rejects(desk.map(file, id({ ...draft, faces: "left" })), /already a different guide/);
   await assert.rejects(desk.map(join(dir, "other.ai"), id(draft)), /different file/);
 });
+
+test("a separate judge scores each motion from its picture alone, and the score is kept with the chosen plan", async () => {
+  const ae = fakeAe({ file, width: 200, height: 300 }), home = join(dir, "judged"), shown: string[] = [];
+  const verdict = { readable: 6, weight: 4, appeal: 5, polish: 3, overall: 5, flaw: "Bend the knees before the jump.", strength: "Clear arm arc" };
+  const judge = async (picture: string, action: string) => { shown.push(`${action} ${existsSync(picture)}`); return verdict; };
+  const desk = new SpriteDesk(ae.run, home, judge);
+  await desk.map(file, (desk.test(file, draft).info as { guideId: string }).guideId);
+  const plan = { action: "jump", frames: 24, loop: false, keys: [{ at: 0 }, { at: 0.5, lift: 0.3 }] };
+  const tested = (await desk.testMotion(file, plan)).info as any;
+  assert.deepEqual(shown, ["jump true"], "the judge gets the action and a picture that exists, never the plan");
+  assert.equal(tested.judge.overall, 5);
+  assert.match(tested.next, /judge scored it 5\/10/);
+  desk.choose(file, tested.planId);
+  assert.deepEqual(desk.verdict(file), verdict);
+  await assert.rejects(desk.testMotion(file, { ...plan, keys: [{ at: 0, angles: { Tail: 5 } }] }), /no part called "Tail"/);
+  assert.equal(shown.length, 1, "broken plans never reach the judge");
+});

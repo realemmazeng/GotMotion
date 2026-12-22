@@ -45,8 +45,9 @@ export async function work(job: string, desk: Desk, cutUp: Cutter, plan: Planner
     }
     say(regularWalk ? "Animating the walk" : "Adding it to After Effects");
     await desk.animate(file, replace === "replace", motion);
+    const verdict = regularWalk ? undefined : desk.verdict(file);
     desk.forget();
-    end("done", "Done. Press Space to watch it.");
+    end("done", `Done. Press Space to watch it.${verdict ? `\nThe judge gave it ${verdict.overall}/10. Next time: ${verdict.flaw}` : ""}`);
   } catch (e) {
     const text = e instanceof Error ? e.message : String(e);
     if (/already animated/.test(text)) { steps.pop(); end("replace", "This character is already animated. Click the button to replace it."); }
