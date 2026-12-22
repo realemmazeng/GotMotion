@@ -1,6 +1,6 @@
 // npm run demo: the whole flow on a made-up character, without After Effects or Claude.
 import { DemoClient } from "./demo-rig.ts";
-import { Session } from "./session.ts";
+import { Session } from "../rigged/session.ts";
 
 const session = new Session(new DemoClient());
 

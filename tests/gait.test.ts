@@ -1,8 +1,8 @@
 // Checks that generated walks obey the rules an animator would check by eye.
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { createWalk, sample, SIZES, type WalkSettings } from "../app/gait.ts";
-import type { ChannelName, Part, Walk } from "../app/walk.ts";
+import { createWalk, sample, SIZES, type WalkSettings } from "../app/motion/gait.ts";
+import type { ChannelName, Part, Walk } from "../app/rigged/walk.ts";
 
 const curve = (w: Walk, part: Part, channel: ChannelName) => {
   const keys = w.channels.find((c) => c.part === part && c.channel === channel)!.keys;

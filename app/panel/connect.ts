@@ -39,9 +39,9 @@ ${panelScript(js(home))}
 if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
   // The bridge decides where messages are left, so ask it instead of repeating the paths here.
   const config = await import(new URL("config.js", import.meta.resolve("@kumoproductions/mcp-aftereffects")).href);
-  const out = join(dirname(fileURLToPath(import.meta.url)), "..", "out"), home = join(out, "panel"), output = join(out, "connect.jsx");
+  const out = join(dirname(fileURLToPath(import.meta.url)), "..", "..", "out"), home = join(out, "panel"), output = join(out, "connect.jsx");
   mkdirSync(home, { recursive: true });
-  writeFileSync(join(home, "start.cmd"), '@cd /d "%~dp0..\\.."\r\n@start "GotMotion is working" /min node app\\worker.ts\r\n');
+  writeFileSync(join(home, "start.cmd"), '@cd /d "%~dp0..\\.."\r\n@start "GotMotion is working" /min node app\\panel\\worker.ts\r\n');
   writeFileSync(output, connectScript(config.AGENT_JSX, config.RUNTIME_ROOT, config.RUNTIME_DIR, home));
   console.log(`Wrote ${output}\nIn After Effects: File > Scripts > Run Script File, and choose it.`);
 }

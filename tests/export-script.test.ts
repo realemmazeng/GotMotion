@@ -2,12 +2,12 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import { runInNewContext } from "node:vm";
-import type { Layer } from "../app/ae.ts";
-import { DemoClient, demoLayers } from "../app/demo-rig.ts";
-import { buildScript } from "../app/export-script.ts";
-import { findProp, scanRig } from "../app/rig.ts";
-import { createWalk } from "../app/gait.ts";
-import { PATHS, planWalk } from "../app/walk.ts";
+import type { Layer } from "../app/after-effects/ae.ts";
+import { DemoClient, demoLayers } from "../app/demo/demo-rig.ts";
+import { buildScript } from "../app/rigged/export-script.ts";
+import { findProp, scanRig } from "../app/rigged/rig.ts";
+import { createWalk } from "../app/motion/gait.ts";
+import { PATHS, planWalk } from "../app/rigged/walk.ts";
 
 function fakeAe(layers: Layer[]) {
   class CompItem {}

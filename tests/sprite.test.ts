@@ -7,9 +7,9 @@ import { after, test } from "node:test";
 import { deflateSync } from "node:zlib";
 import { Client } from "@modelcontextprotocol/sdk/client/index.js";
 import { StdioClientTransport } from "@modelcontextprotocol/sdk/client/stdio.js";
-import { readArtwork } from "../app/ai-shapes.ts";
-import { completeGuide, type Draft } from "../app/guide.ts";
-import { SpriteDesk } from "../app/sprite.ts";
+import { readArtwork } from "../app/cutting/ai-shapes.ts";
+import { completeGuide, type Draft } from "../app/cutting/guide.ts";
+import { SpriteDesk } from "../app/agent/sprite.ts";
 import { fakeAe } from "./fake-ae.ts";
 
 const dir = mkdtempSync(join(tmpdir(), "gotmotion-"));
@@ -61,7 +61,7 @@ test("explains every mistake in a guide", () => {
 
 test("the agent can look at a sprite and test a guide through its tools", async () => {
   const client = new Client({ name: "test", version: "1" });
-  await client.connect(new StdioClientTransport({ command: process.execPath, args: ["app/server.ts"], env: { ...process.env, GOTMOTION_DEMO: "1", GOTMOTION_FILES: dir } as Record<string, string> }));
+  await client.connect(new StdioClientTransport({ command: process.execPath, args: ["app/agent/server.ts"], env: { ...process.env, GOTMOTION_DEMO: "1", GOTMOTION_FILES: dir } as Record<string, string> }));
   try {
     const call = async (name: string, args: object) => {
       const r = await client.callTool({ name, arguments: args as Record<string, unknown> });

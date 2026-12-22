@@ -1,8 +1,8 @@
 // Reading the judge's reply, and showing its score while Claude works.
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { readVerdict } from "../app/judge.ts";
-import { progress } from "../app/run.ts";
+import { readVerdict } from "../app/agent/judge.ts";
+import { progress } from "../app/agent/run.ts";
 
 const good = { readable: 7, weight: 5, appeal: 6, polish: 4, overall: 6, flaw: "Let the hand arrive a beat after the forearm.", strength: "Strong silhouette" };
 

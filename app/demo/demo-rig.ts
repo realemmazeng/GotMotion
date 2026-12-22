@@ -1,6 +1,6 @@
 // A made-up, still character and a tiny stand-in for After Effects, so GotMotion runs without it.
-import type { AeClient, Comp, Key, KeySpec, Layer, Op, Prop } from "./ae.ts";
-import { DUIK_IK, EFFECTS, findProp, TRANSFORM, vector } from "./rig.ts";
+import type { AeClient, Comp, Key, KeySpec, Layer, Op, Prop } from "../after-effects/ae.ts";
+import { DUIK_IK, EFFECTS, findProp, TRANSFORM, vector } from "../rigged/rig.ts";
 
 const prop = (matchName: string, value: unknown): Prop => ({ name: matchName, matchName, value });
 

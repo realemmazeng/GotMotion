@@ -1,7 +1,7 @@
 // Motion plans: Claude decides how a character moves, and this file checks that the motion is physically possible.
 // Code never chooses the motion. It only turns a plan into poses and rejects mechanics that would break.
-import { walkPoses, type Pose, type Recipe } from "./cutout.ts";
-import type { XY } from "./ai-shapes.ts";
+import { walkPoses, type Pose, type Recipe } from "../cutting/cutout.ts";
+import type { XY } from "../cutting/ai-shapes.ts";
 
 export interface MotionKey {
   /** When, from 0 (start) to 1 (end of the action). */

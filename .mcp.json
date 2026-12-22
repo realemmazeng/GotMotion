@@ -15,7 +15,7 @@
       "type": "stdio",
       "command": "node",
       "args": [
-        "app/server.ts"
+        "app/agent/server.ts"
       ],
       "env": {
         "AE_MCP_EXE": "C:/Program Files/Adobe/Adobe After Effects 2024/Support Files/AfterFX.exe"

@@ -1,8 +1,8 @@
 // Motion plans on a made-up stick figure: sensible choices pass, broken mechanics are caught.
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { animateScript, characterData, keyed } from "../app/ae-sprite.ts";
-import { checkPlan, measure, placeOf, planPoses, type MotionPlan } from "../app/motion.ts";
+import { animateScript, characterData, keyed } from "../app/after-effects/ae-sprite.ts";
+import { checkPlan, measure, placeOf, planPoses, type MotionPlan } from "../app/motion/motion.ts";
 
 import { figure } from "./figure.ts";
 

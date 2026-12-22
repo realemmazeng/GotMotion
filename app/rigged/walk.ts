@@ -1,5 +1,5 @@
 // Fits a walk to a still character. Only plans: nothing here touches After Effects.
-import type { KeySpec, Layer, Op } from "./ae.ts";
+import type { KeySpec, Layer, Op } from "../after-effects/ae.ts";
 import { DUIK_IK, EFFECTS, findProp, label, TRANSFORM, vector, words, type Match, type Role } from "./rig.ts";
 
 export type Part = Exclude<Role, "hips">;

@@ -1,7 +1,7 @@
 // Cuts a flat vector character into limbs with masks, joins them, and works out the poses for a walk.
 import type { Node, Shape, XY } from "./ai-shapes.ts";
-import { createWalk, sample } from "./gait.ts";
-import type { ChannelName, Part as WalkPart } from "./walk.ts";
+import { createWalk, sample } from "../motion/gait.ts";
+import type { ChannelName, Part as WalkPart } from "../rigged/walk.ts";
 
 export interface CutPart {
   name: string; parent: string | null;

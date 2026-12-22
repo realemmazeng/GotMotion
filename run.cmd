@@ -1,1 +1,1 @@
-@node "%~dp0app\run.ts" %*
+@node "%~dp0app\agent\run.ts" %*

@@ -1,5 +1,5 @@
 // Works out which layer controls which body part, whatever the rig is called.
-import type { Group, Layer, Prop } from "./ae.ts";
+import type { Group, Layer, Prop } from "../after-effects/ae.ts";
 
 export const ROLES = ["torso", "hips", "head", "left_arm", "right_arm", "left_leg", "right_leg"] as const;
 export type Role = (typeof ROLES)[number];

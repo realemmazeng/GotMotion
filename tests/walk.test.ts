@@ -1,10 +1,10 @@
 // Tries the generated walk on a real rig. The .aep is not in the repo, so set WALK_RIG_AEP to run this.
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { readAep } from "../app/aep.ts";
-import { createWalk } from "../app/gait.ts";
-import { scanRig } from "../app/rig.ts";
-import { planWalk } from "../app/walk.ts";
+import { readAep } from "../app/after-effects/aep.ts";
+import { createWalk } from "../app/motion/gait.ts";
+import { scanRig } from "../app/rigged/rig.ts";
+import { planWalk } from "../app/rigged/walk.ts";
 
 const file = process.env.WALK_RIG_AEP;
 
