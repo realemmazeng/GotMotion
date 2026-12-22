@@ -22,8 +22,43 @@ Every character is cut fresh, so the agent decides again each time instead of re
 
 Then you type any action. The agent decides how this character would do it, writes key poses, and tests them.
 Code checks the mechanics (feet stay on the floor, knees bend the right way, nothing snaps) and draws the motion
-so the agent can judge it and refine it. If the sprite is missing something the action needs, such as a back view,
-it says what is missing instead. Every limb is a normal masked layer with normal keyframes, so you can edit anything afterwards.
+so the agent can refine it. A separate judge agent scores each version from the picture alone and names its biggest flaw.
+If the sprite is missing something the action needs, such as a back view, the agent says what is missing instead.
+Every limb is a normal masked layer with normal keyframes, so you can edit anything afterwards.
+
+## How it works
+
+Claude makes the creative choices. Code checks the mechanics. A separate judge scores the result.
+
+```mermaid
+flowchart TD
+    A["You type an action in the panel"] --> B{"Plain walk?"}
+    B -- yes --> W["Formula walk"]
+    B -- no --> C["Claude cuts the character fresh"]
+    C --> D["Claude looks at the parts"]
+    D --> E{"Possible with these parts?"}
+    E -- no --> X["Panel says what is missing"]
+    E -- yes --> F["Claude writes a motion plan"]
+    F --> G{"Code checks mechanics:<br/>feet, knees, snapping"}
+    G -- problems --> F
+    G -- passes --> H["Code draws 9 moments"]
+    H --> J["Judge scores the picture<br/>and names the biggest flaw"]
+    J -- "fix and retry, up to 6 tests" --> F
+    J --> K["Claude picks the best plan"]
+    K --> L["Keyframes go into After Effects"]
+    W --> L
+
+    classDef you fill:#e5e7eb,stroke:#6b7280,color:#111
+    classDef claude fill:#ddd6fe,stroke:#7c3aed,color:#111
+    classDef code fill:#bfdbfe,stroke:#2563eb,color:#111
+    classDef judge fill:#fde68a,stroke:#d97706,color:#111
+    class A,X,L you
+    class C,D,E,F,K claude
+    class B,W,G,H code
+    class J judge
+```
+
+Grey is you and After Effects, purple is Claude, blue is code, and yellow is the judge.
 
 ## Limits so far
 
