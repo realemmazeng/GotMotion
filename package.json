@@ -8,10 +8,10 @@
     "node": ">=22.18"
   },
   "scripts": {
-    "start": "node src/server.ts",
-    "demo": "node src/demo.ts",
-    "script": "node src/export-script.ts",
-    "connect": "node src/connect.ts",
+    "start": "node app/server.ts",
+    "demo": "node app/demo.ts",
+    "script": "node app/export-script.ts",
+    "connect": "node app/connect.ts",
     "test": "node --test tests/*.test.ts",
     "typecheck": "tsc --noEmit"
   },

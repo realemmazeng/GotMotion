@@ -1,12 +1,24 @@
 // The scripts the agent runs inside After Effects to find, cut up and animate a sprite.
 import { createHash } from "node:crypto";
 import type { Node, Shape } from "./ai-shapes.ts";
-import { cutParts, walkPoses, type Recipe } from "./cutout.ts";
+import { cutParts, walkPoses, type Pose, type Recipe } from "./cutout.ts";
 
 const COMP = { size: 1080, seconds: 5, ground: 980 };
 /** Pulls masks in slightly, so the paper colour doesn't show as a thin line. */
 const TRIM = 0.2;
 const round = (n: number) => Math.round(n * 1000) / 1000;
+
+/** Keyframes for After Effects. loop is left out for the walk, which always loops. */
+export interface Keyed { frames: number[]; bodyY: number[]; angles: { part: string; values: number[] }[]; loop?: boolean }
+
+/** A key every second frame keeps the feet planted and is still easy to edit. */
+export function keyed(poses: Pose[], frames: number): Keyed {
+  const kept = poses.filter((p) => p.frame % 2 === 0 || p.frame === frames);
+  return {
+    frames: kept.map((p) => p.frame), bodyY: kept.map((p) => round(p.bodyY)),
+    angles: Object.keys(kept[0]!.angles).map((part) => ({ part, values: kept.map((p) => round(p.angles[part]!)) })),
+  };
+}
 
 export interface CharacterData { name: string; mark: string; parts: object[]; walk: object; [key: string]: unknown }
 
@@ -91,7 +103,7 @@ function clear(p) {
   p.expression = "";
   while (p.numKeys > 0) p.removeKey(1);
 }
-function setKeys(p, times, values, spatial) {
+function setKeys(p, times, values, spatial, loop) {
   var i, j, flat;
   clear(p);
   p.setValuesAtTimes(times, values);
@@ -105,18 +117,18 @@ function setKeys(p, times, values, spatial) {
     p.setTemporalContinuousAtKey(i, true);
     p.setTemporalAutoBezierAtKey(i, true);
   }
-  p.expression = "loopOut('cycle')";
+  if (loop) p.expression = "loopOut('cycle')";
 }
 function animate(comp, action) {
   var times = [], values, i, j, name, count = 0;
   for (i = 0; i < action.frames.length; i++) times.push(action.frames[i] / DATA.fps);
   values = [];
   for (i = 0; i < action.bodyY.length; i++) values.push(place(action.bodyY[i]));
-  setKeys(transform(comp.layer("Torso"), "ADBE Position"), times, values, true);
+  setKeys(transform(comp.layer("Torso"), "ADBE Position"), times, values, true, action.loop !== false);
   for (j = 0; j < action.angles.length; j++) {
     name = action.angles[j].part;
     now = "animating " + name;
-    setKeys(transform(comp.layer(name), "ADBE Rotate Z"), times, action.angles[j].values, false);
+    setKeys(transform(comp.layer(name), "ADBE Rotate Z"), times, action.angles[j].values, false, action.loop !== false);
     count += times.length;
   }
   return count + times.length;
@@ -155,8 +167,9 @@ try {
 }
 `;
 
-/** Adds the action's keyframes, then reads them back. */
-export const animateScript = (data: CharacterData, action: "walk", replace: boolean): string => `${withData({ ...data, parts: [] })}
+/** Adds the action's keyframes, then reads them back. A motion is a plan Claude made. Without one it does the regular walk. */
+export const animateScript = (data: CharacterData, replace: boolean, motion?: Keyed): string => `${withData({ ...data, parts: [] })}
+var MOTION = ${motion ? JSON.stringify(motion) : "DATA.walk"};
 var comp = findCut(), i, layer, p, keys = 0, problems = [];
 if (!comp) return { ok: false, error: "This character isn't mapped in the open project yet." };
 if (!${replace}) {
@@ -165,35 +178,31 @@ if (!${replace}) {
     if (transform(layer, "ADBE Rotate Z").numKeys || transform(layer, "ADBE Position").numKeys) return { ok: false, error: "It is already animated. Ask the user before replacing that animation." };
   }
 }
-try { animate(comp, DATA.${action}); }
+try { animate(comp, MOTION); }
 catch (e) { return { ok: false, error: e.message + (now ? " while " + now : "") + ". Some keyframes may have been added. Ctrl+Z in After Effects removes them." }; }
-for (i = 0; i < DATA.${action}.angles.length; i++) {
-  p = transform(comp.layer(DATA.${action}.angles[i].part), "ADBE Rotate Z");
+for (i = 0; i < MOTION.angles.length; i++) {
+  p = transform(comp.layer(MOTION.angles[i].part), "ADBE Rotate Z");
   keys += p.numKeys;
-  if (p.numKeys !== DATA.${action}.frames.length || p.expressionError) problems.push(DATA.${action}.angles[i].part);
+  if (p.numKeys !== MOTION.frames.length || p.expressionError) problems.push(MOTION.angles[i].part);
 }
 comp.time = 0;
 comp.openInViewer();
 if (problems.length) return { ok: false, error: "These parts didn't animate properly: " + problems.join(", ") };
-return { comp: comp.name, action: "${action}", keys: keys + transform(comp.layer("Torso"), "ADBE Position").numKeys, verified: true };
+return { comp: comp.name, keys: keys + transform(comp.layer("Torso"), "ADBE Position").numKeys, verified: true };
 `;
 
 /** Everything After Effects needs to cut out and animate one character. */
 export function characterData(r: Recipe, shapes: Shape[]): CharacterData {
   const parts = cutParts(shapes, r);
   const { frames, fps, poses } = walkPoses(r);
-  // A key every second frame keeps the feet planted and is still easy to edit.
-  const keyed = poses.filter((p) => p.frame % 2 === 0 || p.frame === frames);
   const flat = (paths: Node[][]) => paths.map((path) => path.map(({ p, i, o }) =>
     [p[0], p[1], i[0] - p[0], i[1] - p[1], o[0] - p[0], o[1] - p[1]].map(round)));
   const data = {
     name: r.name, page: r.page, background: r.background, trim: TRIM, sourceNames: r.sourceNames, ground: r.ground, fps,
     size: COMP.size, seconds: COMP.seconds, groundY: COMP.ground, zoom: r.zoom,
     parts: parts.map((p) => ({ ...p, show: flat(p.show), clip: p.clip?.map(([x, y]) => [x, y, 0, 0, 0, 0]) })),
-    walk: {
-      frames: keyed.map((p) => p.frame), bodyY: keyed.map((p) => round(p.bodyY)),
-      angles: Object.keys(keyed[0]!.angles).map((part) => ({ part, values: keyed.map((p) => round(p.angles[part]!)) })),
-    },
+    // Only the regular walk goes in here. Motion plans stay out, or the mark below would change and the character would look unmapped.
+    walk: keyed(poses, frames),
   };
   // Marks the comp, so a character that is mapped again later isn't mixed up with the old one.
   return { ...data, mark: `GotMotion ${createHash("sha1").update(JSON.stringify(data)).digest("hex").slice(0, 10)}` };

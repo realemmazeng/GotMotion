@@ -7,7 +7,7 @@ test("the MCP server runs the whole flow in demo mode", async () => {
   const client = new Client({ name: "test", version: "1" });
   await client.connect(new StdioClientTransport({
     command: process.execPath,
-    args: ["src/server.ts"],
+    args: ["app/server.ts"],
     env: { ...process.env, GOTMOTION_DEMO: "1" } as Record<string, string>,
   }));
   try {
@@ -18,7 +18,7 @@ test("the MCP server runs the whole flow in demo mode", async () => {
       return JSON.parse(text);
     };
     assert.match(client.getInstructions()!, /DEMO MODE/);
-    assert.equal((await client.listTools()).tools.length, 11);
+    assert.equal((await client.listTools()).tools.length, 15);
     assert.equal((await call("list_comps")).comps[0].name, "Demo Character");
     assert.equal((await call("find_rig_controls", { comp: "Demo Character" })).controls.length, 7);
     const p = await call("preview_walk", { comp: 1, facing: "right" });

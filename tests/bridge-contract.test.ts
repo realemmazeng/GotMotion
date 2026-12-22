@@ -1,11 +1,11 @@
 // Checks our commands against the bridge's own argument validator. Does not contact After Effects.
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { toBatch } from "../src/ae.ts";
-import { demoLayers } from "../src/demo-rig.ts";
-import { scanRig } from "../src/rig.ts";
-import { createWalk } from "../src/gait.ts";
-import { planWalk } from "../src/walk.ts";
+import { toBatch } from "../app/ae.ts";
+import { demoLayers } from "../app/demo-rig.ts";
+import { scanRig } from "../app/rig.ts";
+import { createWalk } from "../app/gait.ts";
+import { planWalk } from "../app/walk.ts";
 
 const dist = new URL("../node_modules/@kumoproductions/mcp-aftereffects/dist/", import.meta.url);
 

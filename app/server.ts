@@ -13,8 +13,8 @@ import { SpriteDesk, type Answer } from "./sprite.ts";
 const demo = process.env.GOTMOTION_DEMO === "1";
 const ae = demo ? new DemoClient() : new BridgeClient();
 const session = new Session(ae);
-const guide = ["animator-guide", "cutting-guide"]
-  .map((name) => readFileSync(new URL(`../knowledge/${name}.md`, import.meta.url), "utf8")).join("\n");
+const guide = ["animator-guide", "cutting-guide", "motion-guide"]
+  .map((name) => readFileSync(new URL(`../prompts/${name}.md`, import.meta.url), "utf8")).join("\n");
 const demoNote = "\nDEMO MODE: this is a made-up character. After Effects is not connected. Tell the user.";
 const server = new McpServer(
   { name: "gotmotion", version: "0.1.0" },
@@ -125,10 +125,47 @@ server.registerTool("map_character", {
   inputSchema: { file, guideId: z.string().optional().describe("From test_cutting_guide. Leave out to use the saved guide."), replace },
 }, (a) => show(() => sprites.map(a.file, a.guideId, a.replace)));
 
+const plan = z.object({
+  action: z.string().min(1).describe("What the character is doing, in a few words"),
+  frames: z.number().int().min(6).max(240).describe("Length at 24 fps"),
+  loop: z.boolean().describe("true if it repeats, like a wave. false if done once, like a jump"),
+  keys: z.array(z.object({
+    at: z.number().min(0).max(1).describe("When: 0 is the start, 1 the end"),
+    lift: z.number().optional().describe("How far the body rises, as a fraction of leg length. Negative sinks it. Left out: 0"),
+    angles: z.record(z.string(), z.number()).optional().describe("Degrees each part turns from how it is drawn, clockwise, on top of its parent. Left-out parts keep their last angle"),
+  })).min(1).max(40).describe("Key poses in time order. The first is at 0"),
+});
+
+server.registerTool("see_character", {
+  description: "List a cut-up character's parts and see it standing. Call before planning a motion.",
+  inputSchema: { file },
+  annotations: readOnly,
+}, (a) => show(() => sprites.see(a.file)));
+
+server.registerTool("test_motion", {
+  description: "Check a motion plan for anything that would break the animation, then draw nine moments of it. Changes nothing in After Effects.",
+  inputSchema: { file, plan },
+  annotations: readOnly,
+}, (a) => show(() => sprites.testMotion(a.file, a.plan)));
+
+server.registerTool("choose_motion", {
+  description: "Pick the tested plan to animate with. Call once, with your best planId.",
+  inputSchema: { file, planId: z.string() },
+}, (a) => show(() => sprites.choose(a.file, a.planId)));
+
+server.registerTool("cant_animate", {
+  description: "Say this action can't be done with this sprite, because it needs parts or drawings the sprite doesn't have.",
+  inputSchema: {
+    file,
+    reason: z.string().min(1).max(300).describe("One plain sentence the user will read"),
+    missing: z.array(z.string().min(1)).max(10).describe("What the sprite would need, such as \"a back view\" or \"a separate hand\""),
+  },
+}, (a) => show(() => sprites.cantAnimate(a.file, a.reason, a.missing)));
+
 server.registerTool("animate_character", {
-  description: "Animate a mapped character in After Effects and check the keyframes. Call after the user picks an action.",
-  inputSchema: { file, action: z.enum(["walk"]).describe("Wave and jump are not built yet"), replace },
+  description: "Animate a mapped character in After Effects and check the keyframes. Without a planId it does the regular walk.",
+  inputSchema: { file, planId: z.string().optional().describe("From test_motion"), replace },
   annotations: { destructiveHint: true },
-}, (a) => show(() => sprites.animate(a.file, a.action, a.replace)));
+}, (a) => show(() => sprites.animate(a.file, a.replace, a.planId ? sprites.plan(a.file, a.planId) : undefined)));
 
 await server.connect(new StdioServerTransport());

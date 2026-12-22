@@ -2,7 +2,7 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import { runInNewContext } from "node:vm";
-import { connectScript } from "../src/connect.ts";
+import { connectScript } from "../app/connect.ts";
 
 function open({ version = "24.0x55", starts = true, canWrite = true, sprites = ["C:/art/hero.ai"], world = {} as any } = {}) {
   const alerts: string[] = [], disk: Record<string, string> = { "C:/p/start.cmd": "" }, launched: string[] = [];
@@ -11,7 +11,7 @@ function open({ version = "24.0x55", starts = true, canWrite = true, sprites = [
   const widget = (type: string, _: unknown, text: any) => {
     const items: any[] = [];
     let at: number | null = null;
-    return { type, text, items, enabled: true, preferredSize: {}, add: (kind: string, a: any, b: any) => (type === "dropdownlist" ? items.push({ text: a, index: items.length }) : make(kind, a, b)),
+    return { type, text, items, enabled: true, preferredSize: {}, graphics: { PenType: { SOLID_COLOR: 0 }, newPen: () => "red" }, add: (kind: string, a: any, b: any) => (type === "dropdownlist" ? items.push({ text: a, index: items.length }) : make(kind, a, b)),
       removeAll() { items.length = 0; at = null; }, get selection() { return at === null ? null : items[at]; }, set selection(i: any) { at = i; } } as any;
   };
   const all: any[] = [];
@@ -30,9 +30,10 @@ function open({ version = "24.0x55", starts = true, canWrite = true, sprites = [
     app: { version, project, scheduleTask: () => ++tasks, cancelTask() {} }, alert: (t: string) => alerts.push(t), File, Folder, FootageItem, Window, Date: Clock,
     $: { global: world, evalFile() { if (starts) world.AE_MCP_AGENT = { ticks: 0, tick() { this.ticks++; this.state.lastHeartbeatAt = now; }, state: { taskId: 7, lastHeartbeatAt: now, dir: canWrite ? "x" : null }, stop() { world.stopped = true; } }; } },
   });
-  const [files, button] = [all.find((x) => x.type === "dropdownlist"), all.find((x) => x.type === "button")];
+  const [files, action, button] = ["dropdownlist", "edittext", "button"].map((type) => all.find((x) => x.type === type));
+  const warning = all.filter((x) => x.type === "statictext").at(-2);
   const log = all.filter((x) => x.type === "statictext").at(-1);
-  return { alerts, world, disk, launched, win, files, button, log, sprites, wait: (ms: number) => { now += ms; },
+  return { alerts, world, disk, launched, win, files, action, warning, button, log, sprites, wait: (ms: number) => { now += ms; },
     status: (state: string, beat: number, text: string) => { disk["C:/p/status.txt"] = [disk["C:/p/job.txt"]!.split("\n")[0], state, beat, text].join("\n"); world.GOTMOTION.poll(); } };
 }
 
@@ -72,6 +73,33 @@ test("one click hands over the job and shows the progress", () => {
   assert.equal(p.button.enabled, true);
 });
 
+test("sends whatever action was typed, on one line", () => {
+  const p = open();
+  p.action.text = "  Sneaky\n  WALK ";
+  p.action.onChanging();
+  p.button.onClick();
+  assert.match(p.disk["C:/p/job.txt"]!, /^job\d+\nsneaky walk\nkeep\n/);
+});
+
+test("notes unknown words in red, but only an empty box turns Animate off", () => {
+  const p = open();
+  assert.equal(p.warning.graphics.foregroundColor, "red");
+  const type = (text: string) => { p.action.text = text; p.action.onChanging(); };
+  type("dance");
+  assert.equal(p.warning.text, "");
+  assert.equal(p.button.enabled, true);
+  type("moonwalk");
+  assert.match(p.warning.text, /don't recognise "moonwalk"[^]*Claude will try/);
+  assert.equal(p.button.enabled, true, "Claude decides what is possible, not a word list");
+  type(" ");
+  assert.equal(p.warning.text, "");
+  assert.equal(p.button.enabled, false);
+  p.button.onClick();
+  assert.deepEqual(p.launched, [], "an empty box never starts a job");
+  type("walk");
+  assert.equal(p.button.enabled, true);
+});
+
 test("doesn't guess between characters, and says when there are none", () => {
   const two = open({ sprites: ["C:/a.ai", "C:/b.ai"] });
   assert.equal(two.files.selection, null);
@@ -88,7 +116,7 @@ test("replaces an old walk only after a second click", () => {
   const p = open();
   p.button.onClick();
   p.status("replace", 1, "Already has a walk.");
-  assert.equal(p.button.text, "Replace the old walk");
+  assert.equal(p.button.text, "Replace the old animation");
   p.wait(1000);
   p.button.onClick();
   assert.match(p.disk["C:/p/job.txt"]!, /\nreplace\n/);
