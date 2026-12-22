@@ -7,8 +7,9 @@ An AI assistant that turns a 2 dimensional character sheet into an animated char
 Frame-by-frame sprite animation is one of the big bottlenecks in 2D game development. Every action is drawn one frame
 at a time, and a change to the character means redrawing those frames.
 
-Cut-out animation avoids the redrawing: split one drawing into parts, join them and move the joints. But someone still
-has to do the cutting, layering and joint placement by hand for every character, before anything moves.
+Cut-out animation avoids the redrawing, but the setup in After Effects is still manual. Someone has to chop each sprite into parts, layer them, place the joints and then keyframe every movement by hand.
+
+Both jobs can be automated. An AI agent can look at the artwork to decide where to chop it, then figure out how the character should move.
 
 ## Demo 
 
