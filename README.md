@@ -31,32 +31,26 @@ Every limb is a normal masked layer with normal keyframes, so you can edit anyth
 Claude makes the creative choices. Code checks the mechanics. A separate judge scores the result.
 
 ```mermaid
-flowchart TD
-    A["You type an action in the panel"] --> B{"Plain walk?"}
-    B -- yes --> W["Formula walk"]
-    B -- no --> C["Claude cuts the character fresh<br/>and looks at its parts"]
-    C --> F["Claude writes a motion plan"]
-    F --> G{"Code checks mechanics:<br/>feet, knees, snapping"}
-    G -- problems --> F
-    G -- passes --> H["Code draws 9 moments"]
-    H --> J["Judge scores the picture<br/>and names the biggest flaw"]
-    J -- "fix and retry, up to 6 tests" --> F
-    J --> K{"Claude decides"}
-    K -- "best plan" --> L["Keyframes go into After Effects"]
-    K -- "sprite is missing parts" --> X["Panel says what is missing"]
-    W --> L
+flowchart LR
+    A["Type an action"] --> C["Claude cuts<br/>the character"]
+    C --> F["Claude plans<br/>the motion"]
+    F --> G["Code checks<br/>the mechanics"]
+    G --> J["Judge scores<br/>the picture"]
+    J -- "fix, up to 6 tries" --> F
+    J --> L["Keyframes in<br/>After Effects"]
 
     classDef you fill:#e5e7eb,stroke:#6b7280,color:#111
     classDef claude fill:#ddd6fe,stroke:#7c3aed,color:#111
     classDef code fill:#bfdbfe,stroke:#2563eb,color:#111
     classDef judge fill:#fde68a,stroke:#d97706,color:#111
-    class A,X,L you
-    class C,F,K claude
-    class B,W,G,H code
+    class A,L you
+    class C,F claude
+    class G code
     class J judge
 ```
 
 Grey is you and After Effects, purple is Claude, blue is code, and yellow is the judge.
+Plain "walk" skips Claude and uses the formula walk. If the sprite is missing parts the action needs, the panel says what is missing instead.
 
 ## Limits so far
 
