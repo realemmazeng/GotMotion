@@ -34,18 +34,16 @@ Claude makes the creative choices. Code checks the mechanics. A separate judge s
 flowchart TD
     A["You type an action in the panel"] --> B{"Plain walk?"}
     B -- yes --> W["Formula walk"]
-    B -- no --> C["Claude cuts the character fresh"]
-    C --> D["Claude looks at the parts"]
-    D --> E{"Possible with these parts?"}
-    E -- no --> X["Panel says what is missing"]
-    E -- yes --> F["Claude writes a motion plan"]
+    B -- no --> C["Claude cuts the character fresh<br/>and looks at its parts"]
+    C --> F["Claude writes a motion plan"]
     F --> G{"Code checks mechanics:<br/>feet, knees, snapping"}
     G -- problems --> F
     G -- passes --> H["Code draws 9 moments"]
     H --> J["Judge scores the picture<br/>and names the biggest flaw"]
     J -- "fix and retry, up to 6 tests" --> F
-    J --> K["Claude picks the best plan"]
-    K --> L["Keyframes go into After Effects"]
+    J --> K{"Claude decides"}
+    K -- "best plan" --> L["Keyframes go into After Effects"]
+    K -- "sprite is missing parts" --> X["Panel says what is missing"]
     W --> L
 
     classDef you fill:#e5e7eb,stroke:#6b7280,color:#111
@@ -53,7 +51,7 @@ flowchart TD
     classDef code fill:#bfdbfe,stroke:#2563eb,color:#111
     classDef judge fill:#fde68a,stroke:#d97706,color:#111
     class A,X,L you
-    class C,D,E,F,K claude
+    class C,F,K claude
     class B,W,G,H code
     class J judge
 ```
