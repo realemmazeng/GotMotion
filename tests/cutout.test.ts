@@ -2,9 +2,9 @@
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { test } from "node:test";
-import type { Shape, XY } from "../src/ai-shapes.ts";
-import { cutParts, walkPoses, type Recipe } from "../src/cutout.ts";
-import { animateScript, characterData, FIND_SPRITES, mapScript } from "../src/ae-sprite.ts";
+import type { Shape, XY } from "../app/ai-shapes.ts";
+import { cutParts, walkPoses, type Recipe } from "../app/cutout.ts";
+import { animateScript, characterData, FIND_SPRITES, mapScript } from "../app/ae-sprite.ts";
 import { fakeAe } from "./fake-ae.ts";
 
 const recipe: Recipe = JSON.parse(readFileSync(new URL("../characters/motion-design-guy-v2.json", import.meta.url), "utf8"));

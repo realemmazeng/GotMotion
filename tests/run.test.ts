@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { progress, run } from "../src/run.ts";
-import { work } from "../src/worker.ts";
+import { progress, run } from "../app/run.ts";
+import { work } from "../app/worker.ts";
 
 function setup(files: string[], answers: string[], { saved = false, animated = false } = {}) {
   const said: string[] = [], did: string[] = [];

@@ -14,7 +14,7 @@ const demo = process.env.GOTMOTION_DEMO === "1";
 const ae = demo ? new DemoClient() : new BridgeClient();
 const session = new Session(ae);
 const guide = ["animator-guide", "cutting-guide"]
-  .map((name) => readFileSync(new URL(`../knowledge/${name}.md`, import.meta.url), "utf8")).join("\n");
+  .map((name) => readFileSync(new URL(`../prompts/${name}.md`, import.meta.url), "utf8")).join("\n");
 const demoNote = "\nDEMO MODE: this is a made-up character. After Effects is not connected. Tell the user.";
 const server = new McpServer(
   { name: "gotmotion", version: "0.1.0" },

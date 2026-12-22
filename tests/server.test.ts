@@ -7,7 +7,7 @@ test("the MCP server runs the whole flow in demo mode", async () => {
   const client = new Client({ name: "test", version: "1" });
   await client.connect(new StdioClientTransport({
     command: process.execPath,
-    args: ["src/server.ts"],
+    args: ["app/server.ts"],
     env: { ...process.env, GOTMOTION_DEMO: "1" } as Record<string, string>,
   }));
   try {

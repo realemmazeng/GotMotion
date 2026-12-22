@@ -3,7 +3,7 @@
 import { readFileSync } from "node:fs";
 import type { ChannelName, Part, Walk, WalkKey } from "./walk.ts";
 
-const P = JSON.parse(readFileSync(new URL("../knowledge/walk-principles.json", import.meta.url), "utf8"));
+const P = JSON.parse(readFileSync(new URL("../prompts/walk-principles.json", import.meta.url), "utf8"));
 
 export const SIZES = ["small", "average", "large"] as const;
 export interface WalkSettings {

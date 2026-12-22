@@ -91,7 +91,7 @@ export function progress(line: string, seen: { tests: number }): string | null {
 export const askClaude: Cutter = (file, say) => new Promise((resolve, reject) => {
   mkdirSync(join(root, "out"), { recursive: true });
   // Relative paths, because this folder's own path can contain spaces.
-  writeFileSync(join(root, "out", "run-mcp.json"), JSON.stringify({ mcpServers: { gotmotion: { type: "stdio", command: "node", args: ["src/server.ts"] } } }));
+  writeFileSync(join(root, "out", "run-mcp.json"), JSON.stringify({ mcpServers: { gotmotion: { type: "stdio", command: "node", args: ["app/server.ts"] } } }));
   const command = `claude -p --verbose --output-format stream-json --strict-mcp-config --mcp-config out/run-mcp.json --tools "" --allowedTools ${TOOLS.map((t) => `mcp__gotmotion__${t}`).join(",")}`;
   const child = spawn(command, { cwd: root, shell: true, stdio: ["pipe", "pipe", "pipe"] });
   const seen = { tests: 0 };
