@@ -18,7 +18,7 @@ test("the MCP server runs the whole flow in demo mode", async () => {
       return JSON.parse(text);
     };
     assert.match(client.getInstructions()!, /DEMO MODE/);
-    assert.equal((await client.listTools()).tools.length, 11);
+    assert.equal((await client.listTools()).tools.length, 15);
     assert.equal((await call("list_comps")).comps[0].name, "Demo Character");
     assert.equal((await call("find_rig_controls", { comp: "Demo Character" })).controls.length, 7);
     const p = await call("preview_walk", { comp: 1, facing: "right" });

@@ -2,7 +2,7 @@
 import assert from "node:assert/strict";
 import { runInNewContext } from "node:vm";
 
-export function fakeAe({ refuse = "", file = "C:/4221448_2234581.ai", width = 750, height = 500 } = {}) {
+export function fakeAe({ refuse = "", file = "C:/stick.ai", width = 750, height = 500 } = {}) {
   class Prop {
     data: any = null; times: number[] = []; expression = ""; kids: Record<string, Prop> = {}; added: Prop[] = [];
     name = ""; maskMode = 0;

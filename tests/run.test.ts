@@ -9,7 +9,8 @@ function setup(files: string[], answers: string[], { saved = false, animated = f
   const desk = {
     find: async () => ({ info: { sprites: files.map((file) => ({ file, savedGuide: guides.has(file) ? "Hero" : null })) } }),
     map: async (file: string) => { did.push(`map ${file}`); return { info: { comp: "Hero", layers: 12 } }; },
-    animate: async (file: string, _: "walk", replace = false) => {
+    chosen: () => undefined, refused: () => undefined, forget: () => {}, startFresh: () => guides.clear(),
+    animate: async (file: string, replace = false) => {
       if (animated && !replace) throw new Error("It is already animated. Ask the user before replacing that animation.");
       did.push(`walk ${file}${replace ? " replace" : ""}`);
       return { info: {} };
@@ -21,7 +22,7 @@ function setup(files: string[], answers: string[], { saved = false, animated = f
   });
   const job = async (replace: string) => {
     let end = "";
-    await work(`j1\nwalk\n${replace}\n${files[0]}`, desk, async (file) => { did.push(`cut ${file}`); guides.add(file); }, (id, state, steps) => { end = `${id} ${state} ${steps.join("\n")}`; });
+    await work(`j1\nwalk\n${replace}\n${files[0]}`, desk, async (file) => { did.push(`cut ${file}`); guides.add(file); }, async () => { throw new Error("plain walk never asks Claude"); }, (id, state, steps) => { end = `${id} ${state} ${steps.join("\n")}`; });
     return end;
   };
   return { go, job, did, said: () => said.join("\n") };
@@ -42,13 +43,14 @@ test("says so when there is nothing to animate", async () => {
   assert.match(t.said(), /No sprite sheets found/);
 });
 
-test("reuses earlier cuts, and asks before replacing an animation", async () => {
+test("cuts fresh even when an earlier cut exists, and asks before replacing an animation", async () => {
   const keep = setup(["a.ai"], ["1", "walk", "n"], { saved: true, animated: true });
   await keep.go();
-  assert.deepEqual(keep.did, ["map a.ai"]);
+  assert.deepEqual(keep.did, ["cut a.ai", "map a.ai"], "an old cut is never reused");
+  assert.doesNotMatch(keep.said(), /already cut up/);
   const swap = setup(["a.ai"], ["1", "walk", "y"], { saved: true, animated: true });
   await swap.go();
-  assert.deepEqual(swap.did, ["map a.ai", "walk a.ai replace"]);
+  assert.deepEqual(swap.did, ["cut a.ai", "map a.ai", "walk a.ai replace"]);
 });
 
 test("stops if the cutting agent didn't finish", async () => {
@@ -72,6 +74,6 @@ test("the panel's worker does the whole job without asking anything", async () =
   assert.deepEqual(t.did, ["cut a.ai", "map a.ai", "walk a.ai"]);
   const old = setup(["a.ai"], [], { saved: true, animated: true });
   assert.match(await old.job("keep"), /^j1 replace /);
-  assert.deepEqual(old.did, ["map a.ai"]);
+  assert.deepEqual(old.did, ["cut a.ai", "map a.ai"], "every job cuts fresh");
   assert.match(await old.job("replace"), /^j1 done /);
 });

@@ -76,7 +76,7 @@ test("the agent can look at a sprite and test a guide through its tools", async 
     const tested = await call("test_cutting_guide", { file, ...draft });
     assert.equal(tested.error, false, tested.text);
     assert.ok(tested.png!.length > 1000);
-    assert.equal(existsSync(join(dir, "characters")), false, "testing must not save");
+    assert.equal(existsSync(join(dir, "out", "cuts")), false, "testing must not save");
     const mapped = await call("map_character", { file, guideId: JSON.parse(tested.text).guideId });
     assert.match(mapped.text, /Demo mode has no After Effects/);
   } finally { await client.close(); }
@@ -89,7 +89,7 @@ test("find, map and animate a new character in After Effects", async () => {
   await assert.rejects(desk.map(file), /no cutting guide/);
   const id = (d: Draft) => (desk.test(file, d).info as { guideId: string }).guideId;
   assert.equal(((await desk.map(file, id(draft))).info as any).layers, 12);
-  assert.equal(((await desk.animate(file, "walk")).info as any).verified, true);
+  assert.equal(((await desk.animate(file)).info as any).verified, true);
   assert.deepEqual((await new SpriteDesk(ae.run, home).find()).info, { sprites: [{ file, savedGuide: "Blocky" }] });
   await assert.rejects(desk.map(file, id({ ...draft, faces: "left" })), /already a different guide/);
   await assert.rejects(desk.map(join(dir, "other.ai"), id(draft)), /different file/);

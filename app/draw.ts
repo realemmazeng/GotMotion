@@ -43,8 +43,11 @@ export function spriteSvg(art: Artwork, area: Area, numbers: boolean): string {
 }
 
 /** The cut-out character standing, then in nine poses of the walk, using the same cuts and joints as After Effects. */
-export function walkSvg(art: Artwork, r: Recipe): string {
-  const parts = cutParts(art.shapes, r), { frames, poses } = walkPoses(r);
+export const walkSvg = (art: Artwork, r: Recipe): string => { const { frames, poses } = walkPoses(r); return posesSvg(art, r, poses, frames); };
+
+/** The cut-out character standing, then nine moments spread evenly through any motion. */
+export function posesSvg(art: Artwork, r: Recipe, poses: Pose[], frames: number): string {
+  const parts = cutParts(art.shapes, r);
   const root = parts.find((p) => !p.parent)!;
   const size = (1080 / r.zoom), left = root.at[0] - size * 0.4, top = r.ground - size * 0.88, w = size * 0.8, h = size;
   const defs = parts.map((p, i) => {

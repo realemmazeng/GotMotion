@@ -9,9 +9,11 @@ import { BridgeClient } from "./ae.ts";
 import { SpriteDesk } from "./sprite.ts";
 
 export interface Screen { say(text: string): void; ask(question: string): Promise<string> }
-export type Desk = Pick<SpriteDesk, "find" | "map" | "animate">;
+export type Desk = Pick<SpriteDesk, "find" | "map" | "animate" | "chosen" | "refused" | "forget" | "startFresh">;
 /** Works out the cuts for a new sprite and saves them. */
 export type Cutter = (file: string, say: (text: string) => void) => Promise<void>;
+/** Has Claude plan, test and choose a motion for a mapped character. */
+export type Planner = (file: string, action: string, say: (text: string) => void) => Promise<void>;
 
 const NOT_YET = ["wave", "jump"];
 
@@ -30,6 +32,7 @@ export async function prepare(desk: Desk, cutUp: Cutter, file: string, say: (tex
 }
 
 export async function run(desk: Desk, cutUp: Cutter, { say, ask }: Screen): Promise<void> {
+  desk.startFresh();
   say("Looking in After Effects...");
   const sprites = await find(desk);
   if (!sprites.length) return say("No sprite sheets found. Import a .ai file into After Effects, then type run again.");
@@ -52,18 +55,18 @@ export async function run(desk: Desk, cutUp: Cutter, { say, ask }: Screen): Prom
     say(NOT_YET.some((a) => wish.includes(a)) ? "I can't do that one yet. Only walk works so far." : "I only know walk so far. Type walk.");
   }
   try {
-    await desk.animate(sprite.file, "walk");
+    await desk.animate(sprite.file);
   } catch (e) {
     if (!(e instanceof Error && /already animated/.test(e.message))) throw e;
     if (!/^y(es)?$/i.test((await ask("It already has an animation. Replace it? (y/n) ")).trim())) return say("OK, I left it alone.");
-    await desk.animate(sprite.file, "walk", true);
+    await desk.animate(sprite.file, true);
   }
   say("\nDone. Press Space in After Effects to watch it.");
 }
 
 const root = fileURLToPath(new URL("..", import.meta.url));
-const TOOLS = ["look_at_sprite", "test_cutting_guide", "map_character"];
-const goal = (file: string) => `Cut up this sprite so it is ready to animate: ${JSON.stringify(file)}
+const CUT_TOOLS = ["look_at_sprite", "test_cutting_guide", "map_character"];
+const cutGoal = (file: string) => `Cut up this sprite so it is ready to animate: ${JSON.stringify(file)}
 
 The user already chose this file and agreed to the mapping. Nobody can answer questions, so make every decision yourself.
 Follow "Cutting up a sprite". Look at the page, zoom in, write a guide and test it. Study each test picture, fix every flaw you can see,
@@ -71,6 +74,17 @@ and test again until it is clean, up to 5 tests. Then call map_character with th
 Watch for parts drawn on top of other parts: a cut shows everything drawn inside its outline, so an arm drawn over the body stays
 stuck to the body when it swings. Cover that with an extra part made from clean artwork elsewhere on the sheet.
 Do not animate. If there is no two-legged figure you can cut up, don't map anything, and give the reason in one plain sentence.`;
+
+const MOTION_TOOLS = ["see_character", "test_motion", "choose_motion", "cant_animate"];
+const motionGoal = (file: string, action: string) => `Animate this character: ${JSON.stringify(action)}
+File: ${JSON.stringify(file)}
+
+Nobody can answer questions, so make every decision yourself. Follow "Animating any action".
+Call see_character first. Decide who this character is and how they would do this action, then write a motion plan and test it.
+If the test lists problems, fix them. If it passes, study the picture as an animator would and improve it.
+Test up to 6 times, then call choose_motion with your best planId. Do not copy the regular walk or an earlier plan: make choices for this character and this action.
+If the action needs something this sprite doesn't have, such as a back view, separate face parts, a prop or a hand drawn apart from the arm,
+call cant_animate with the reason and what is missing, instead of choosing. Do your best version when the action only needs adapting, not when it would be unrecognisable.`;
 
 /** Turns one line of the agent's work log into something worth showing, or null. */
 export function progress(line: string, seen: { tests: number }): string | null {
@@ -82,38 +96,51 @@ export function progress(line: string, seen: { tests: number }): string | null {
     if (name.endsWith("look_at_sprite")) return [input?.area ? "  Zooming in on the details" : "  Studying the artwork"];
     if (name.endsWith("test_cutting_guide")) return [++seen.tests === 1 ? "  Testing the cuts" : `  Fixing the cuts and testing again (${seen.tests})`];
     if (name.endsWith("map_character")) return ["  Building it in After Effects"];
+    if (name.endsWith("see_character")) return ["  Getting to know the character"];
+    if (name.endsWith("test_motion")) return [++seen.tests === 1 ? "  Trying out the motion" : `  Refining the motion (${seen.tests})`];
+    if (name.endsWith("choose_motion")) return ["  Picking the best version"];
+    if (name.endsWith("cant_animate")) return ["  Checking what this sprite can do"];
     return [];
   });
   return steps.length ? [...new Set(steps)].join("\n") : null;
 }
 
-/** Hands the cutting to Claude Code, which runs without a chat and can only use the cutting tools. */
-export const askClaude: Cutter = (file, say) => new Promise((resolve, reject) => {
-  mkdirSync(join(root, "out"), { recursive: true });
-  // Relative paths, because this folder's own path can contain spaces.
-  writeFileSync(join(root, "out", "run-mcp.json"), JSON.stringify({ mcpServers: { gotmotion: { type: "stdio", command: "node", args: ["app/server.ts"] } } }));
-  const command = `claude -p --verbose --output-format stream-json --strict-mcp-config --mcp-config out/run-mcp.json --tools "" --allowedTools ${TOOLS.map((t) => `mcp__gotmotion__${t}`).join(",")}`;
-  const child = spawn(command, { cwd: root, shell: true, stdio: ["pipe", "pipe", "pipe"] });
-  const seen = { tests: 0 };
-  let rest = "", errors = "", last = "", result: any;
-  child.stdout.setEncoding("utf8").on("data", (chunk: string) => {
-    const lines = (rest + chunk).split("\n");
-    rest = lines.pop()!;
-    for (const line of lines) {
-      const step = progress(line, seen);
-      if (step && step !== last) say(last = step);
-      if (line.includes('"type":"result"')) { try { result = JSON.parse(line); } catch { /* not a whole line */ } }
-    }
+/** Runs Claude Code without a chat, allowed only the listed GotMotion tools. Resolves once it has used the tool that shows real work. */
+function askAgent(prompt: string, tools: string[], worked: string[], say: (text: string) => void): Promise<void> {
+  return new Promise((resolve, reject) => {
+    mkdirSync(join(root, "out"), { recursive: true });
+    // Relative paths, because this folder's own path can contain spaces.
+    writeFileSync(join(root, "out", "run-mcp.json"), JSON.stringify({ mcpServers: { gotmotion: { type: "stdio", command: "node", args: ["app/server.ts"] } } }));
+    const command = `claude -p --verbose --output-format stream-json --strict-mcp-config --mcp-config out/run-mcp.json --tools "" --allowedTools ${tools.map((t) => `mcp__gotmotion__${t}`).join(",")}`;
+    const child = spawn(command, { cwd: root, shell: true, stdio: ["pipe", "pipe", "pipe"] });
+    const seen = { tests: 0 };
+    let rest = "", errors = "", last = "", result: any, used = false;
+    child.stdout.setEncoding("utf8").on("data", (chunk: string) => {
+      const lines = (rest + chunk).split("\n");
+      rest = lines.pop()!;
+      for (const line of lines) {
+        const step = progress(line, seen);
+        if (step && step !== last) say(last = step);
+        if (worked.some((tool) => line.includes(`mcp__gotmotion__${tool}`))) used = true;
+        if (line.includes('"type":"result"')) { try { result = JSON.parse(line); } catch { /* not a whole line */ } }
+      }
+    });
+    child.stderr.setEncoding("utf8").on("data", (chunk: string) => { errors += chunk; });
+    child.on("error", reject);
+    child.on("close", (code) => {
+      if (code !== 0 || !result || result.is_error) return reject(new Error(`The agent stopped: ${result?.result || errors.trim() || `code ${code}`}`));
+      if (!used) return reject(new Error(result.result));
+      resolve();
+    });
+    child.stdin.end(prompt);
   });
-  child.stderr.setEncoding("utf8").on("data", (chunk: string) => { errors += chunk; });
-  child.on("error", reject);
-  child.on("close", (code) => {
-    if (code !== 0 || !result || result.is_error) return reject(new Error(`The cutting agent stopped: ${result?.result || errors.trim() || `code ${code}`}`));
-    if (!seen.tests) return reject(new Error(result.result));
-    resolve();
-  });
-  child.stdin.end(goal(file));
-});
+}
+
+/** Hands the cutting to Claude. */
+export const askClaude: Cutter = (file, say) => askAgent(cutGoal(file), CUT_TOOLS, ["test_cutting_guide"], say);
+
+/** Hands the animating to Claude. Its chosen plan is left for the worker to add. */
+export const planWithClaude: Planner = (file, action, say) => askAgent(motionGoal(file, action), MOTION_TOOLS, ["test_motion", "cant_animate"], say);
 
 if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
   const ae = new BridgeClient(true);
