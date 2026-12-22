@@ -14,8 +14,8 @@ export type Verdict = z.infer<typeof Verdict>;
 /** Scores a picture of a motion. Returns null if the judge couldn't give a verdict, so testing can carry on without one. */
 export type Judge = (picture: string, action: string) => Promise<Verdict | null>;
 
-const root = fileURLToPath(new URL("..", import.meta.url));
-const rules = readFileSync(new URL("../prompts/judge.md", import.meta.url), "utf8");
+const root = fileURLToPath(new URL("../..", import.meta.url));
+const rules = readFileSync(new URL("../../prompts/judge.md", import.meta.url), "utf8");
 
 /** Finds the verdict in the judge's reply, even if it wrapped the JSON in other text. */
 export function readVerdict(reply: string): Verdict | null {

@@ -1,9 +1,9 @@
 // Checks the cut-out character and runs its script in a small simulated After Effects. Uses made-up artwork.
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import type { Shape, XY } from "../app/ai-shapes.ts";
-import { cutParts, walkPoses } from "../app/cutout.ts";
-import { animateScript, characterData, FIND_SPRITES, mapScript } from "../app/ae-sprite.ts";
+import type { Shape, XY } from "../app/cutting/ai-shapes.ts";
+import { cutParts, walkPoses } from "../app/cutting/cutout.ts";
+import { animateScript, characterData, FIND_SPRITES, mapScript } from "../app/after-effects/ae-sprite.ts";
 import { fakeAe } from "./fake-ae.ts";
 import { figure } from "./figure.ts";
 

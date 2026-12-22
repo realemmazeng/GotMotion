@@ -2,13 +2,13 @@
 import { existsSync, mkdirSync, readdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { basename, dirname, extname, join } from "node:path";
 import { fileURLToPath } from "node:url";
-import { readArtwork, type Artwork } from "./ai-shapes.ts";
-import { animateScript, characterData, FIND_SPRITES, keyed, mapScript } from "./ae-sprite.ts";
-import type { Recipe } from "./cutout.ts";
-import { posesSvg, shapesIn, spriteSvg, toPng, walkSvg, type Area } from "./draw.ts";
-import { completeGuide, type Draft } from "./guide.ts";
+import { readArtwork, type Artwork } from "../cutting/ai-shapes.ts";
+import { animateScript, characterData, FIND_SPRITES, keyed, mapScript } from "../after-effects/ae-sprite.ts";
+import type { Recipe } from "../cutting/cutout.ts";
+import { posesSvg, shapesIn, spriteSvg, toPng, walkSvg, type Area } from "../cutting/draw.ts";
+import { completeGuide, type Draft } from "../cutting/guide.ts";
 import type { Judge, Verdict } from "./judge.ts";
-import { checkPlan, planPoses, type MotionPlan } from "./motion.ts";
+import { checkPlan, planPoses, type MotionPlan } from "../motion/motion.ts";
 
 const LIST_LIMIT = 200;
 export interface Answer { info: object; image?: Buffer }
@@ -21,7 +21,7 @@ export class SpriteDesk {
   private run: (code: string) => Promise<any>;
   /** run sends a script to After Effects. */
   /** judge scores each motion that passes the mechanics check. Without one, the animator judges its own work. */
-  constructor(run: (code: string) => Promise<any>, home = process.env.GOTMOTION_FILES ?? fileURLToPath(new URL("..", import.meta.url)), judge?: Judge) {
+  constructor(run: (code: string) => Promise<any>, home = process.env.GOTMOTION_FILES ?? fileURLToPath(new URL("../..", import.meta.url)), judge?: Judge) {
     this.run = run;
     this.home = home;
     this.judge = judge;

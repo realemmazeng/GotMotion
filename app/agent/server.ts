@@ -3,11 +3,11 @@ import { readFileSync } from "node:fs";
 import { McpServer } from "@modelcontextprotocol/sdk/server/mcp.js";
 import { StdioServerTransport } from "@modelcontextprotocol/sdk/server/stdio.js";
 import { z } from "zod";
-import { BridgeClient } from "./ae.ts";
-import { DemoClient } from "./demo-rig.ts";
-import { SIZES } from "./gait.ts";
-import { ROLES } from "./rig.ts";
-import { Session } from "./session.ts";
+import { BridgeClient } from "../after-effects/ae.ts";
+import { DemoClient } from "../demo/demo-rig.ts";
+import { SIZES } from "../motion/gait.ts";
+import { ROLES } from "../rigged/rig.ts";
+import { Session } from "../rigged/session.ts";
 import { askJudge } from "./judge.ts";
 import { SpriteDesk, type Answer } from "./sprite.ts";
 
@@ -15,7 +15,7 @@ const demo = process.env.GOTMOTION_DEMO === "1";
 const ae = demo ? new DemoClient() : new BridgeClient();
 const session = new Session(ae);
 const guide = ["animator-guide", "cutting-guide", "motion-guide"]
-  .map((name) => readFileSync(new URL(`../prompts/${name}.md`, import.meta.url), "utf8")).join("\n");
+  .map((name) => readFileSync(new URL(`../../prompts/${name}.md`, import.meta.url), "utf8")).join("\n");
 const demoNote = "\nDEMO MODE: this is a made-up character. After Effects is not connected. Tell the user.";
 const server = new McpServer(
   { name: "gotmotion", version: "0.1.0" },

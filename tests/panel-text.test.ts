@@ -1,9 +1,9 @@
 // Typed actions: plain walk is the regular walk, any other action goes to Claude, and gibberish is stopped early.
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import type { MotionPlan } from "../app/motion.ts";
-import { hint, problem } from "../app/actions.ts";
-import { readAction, work } from "../app/worker.ts";
+import type { MotionPlan } from "../app/motion/motion.ts";
+import { hint, problem } from "../app/panel/actions.ts";
+import { readAction, work } from "../app/panel/worker.ts";
 
 test("reads what the user typed", () => {
   assert.deepEqual(readAction(" Walk "), { action: "walk", regularWalk: true });

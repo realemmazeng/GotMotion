@@ -1,7 +1,7 @@
 // The scripts the agent runs inside After Effects to find, cut up and animate a sprite.
 import { createHash } from "node:crypto";
-import type { Node, Shape } from "./ai-shapes.ts";
-import { cutParts, walkPoses, type Pose, type Recipe } from "./cutout.ts";
+import type { Node, Shape } from "../cutting/ai-shapes.ts";
+import { cutParts, walkPoses, type Pose, type Recipe } from "../cutting/cutout.ts";
 
 const COMP = { size: 1080, seconds: 5, ground: 980 };
 /** Pulls masks in slightly, so the paper colour doesn't show as a thin line. */

@@ -1,7 +1,7 @@
 // One user's working session: scan, preview, apply, verify, undo.
-import type { AeClient, Comp } from "./ae.ts";
+import type { AeClient, Comp } from "../after-effects/ae.ts";
 import { scanRig, type Role } from "./rig.ts";
-import { createWalk, type WalkSettings } from "./gait.ts";
+import { createWalk, type WalkSettings } from "../motion/gait.ts";
 import { planWalk, stateMatches, type Plan } from "./walk.ts";
 
 export class Session {

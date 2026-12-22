@@ -5,7 +5,7 @@ import { mkdirSync, writeFileSync } from "node:fs";
 import { basename, join } from "node:path";
 import { createInterface } from "node:readline/promises";
 import { fileURLToPath, pathToFileURL } from "node:url";
-import { BridgeClient } from "./ae.ts";
+import { BridgeClient } from "../after-effects/ae.ts";
 import { SpriteDesk } from "./sprite.ts";
 
 export interface Screen { say(text: string): void; ask(question: string): Promise<string> }
@@ -64,7 +64,7 @@ export async function run(desk: Desk, cutUp: Cutter, { say, ask }: Screen): Prom
   say("\nDone. Press Space in After Effects to watch it.");
 }
 
-const root = fileURLToPath(new URL("..", import.meta.url));
+const root = fileURLToPath(new URL("../..", import.meta.url));
 const CUT_TOOLS = ["look_at_sprite", "test_cutting_guide", "map_character"];
 const cutGoal = (file: string) => `Cut up this sprite so it is ready to animate: ${JSON.stringify(file)}
 
@@ -120,7 +120,7 @@ function askAgent(prompt: string, tools: string[], worked: string[], say: (text:
   return new Promise((resolve, reject) => {
     mkdirSync(join(root, "out"), { recursive: true });
     // Relative paths, because this folder's own path can contain spaces.
-    writeFileSync(join(root, "out", "run-mcp.json"), JSON.stringify({ mcpServers: { gotmotion: { type: "stdio", command: "node", args: ["app/server.ts"] } } }));
+    writeFileSync(join(root, "out", "run-mcp.json"), JSON.stringify({ mcpServers: { gotmotion: { type: "stdio", command: "node", args: ["app/agent/server.ts"] } } }));
     const command = `claude -p --verbose --output-format stream-json --strict-mcp-config --mcp-config out/run-mcp.json --tools "" --allowedTools ${tools.map((t) => `mcp__gotmotion__${t}`).join(",")}`;
     const child = spawn(command, { cwd: root, shell: true, stdio: ["pipe", "pipe", "pipe"] });
     const seen = { tests: 0 };

@@ -1,5 +1,5 @@
 // A made-up stick figure for the tests, built from a few measurements. No real character or saved cut is used.
-import type { Recipe } from "../app/cutout.ts";
+import type { Recipe } from "../app/cutting/cutout.ts";
 
 /** Hips 280 above the page top, knees 370, ankles 450, floor 460. Legs are 170 long, standing straight. */
 export function figure(faces: "left" | "right" = "right"): Recipe {

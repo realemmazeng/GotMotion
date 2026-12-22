@@ -1,9 +1,9 @@
 // Animates a walk from principles. No keyframes are copied from an existing animation.
 // Works on a leg of length 1 facing left. walk.ts then fits it to the real character.
 import { readFileSync } from "node:fs";
-import type { ChannelName, Part, Walk, WalkKey } from "./walk.ts";
+import type { ChannelName, Part, Walk, WalkKey } from "../rigged/walk.ts";
 
-const P = JSON.parse(readFileSync(new URL("../prompts/walk-principles.json", import.meta.url), "utf8"));
+const P = JSON.parse(readFileSync(new URL("../../prompts/walk-principles.json", import.meta.url), "utf8"));
 
 export const SIZES = ["small", "average", "large"] as const;
 export interface WalkSettings {

@@ -2,7 +2,7 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import { runInNewContext } from "node:vm";
-import { connectScript } from "../app/connect.ts";
+import { connectScript } from "../app/panel/connect.ts";
 
 function open({ version = "24.0x55", starts = true, canWrite = true, sprites = ["C:/art/hero.ai"], world = {} as any } = {}) {
   const alerts: string[] = [], disk: Record<string, string> = { "C:/p/start.cmd": "" }, launched: string[] = [];

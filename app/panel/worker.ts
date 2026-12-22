@@ -3,9 +3,9 @@ import { readFileSync, renameSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
 import { problem } from "./actions.ts";
-import { BridgeClient } from "./ae.ts";
-import { askClaude, planWithClaude, prepare, type Cutter, type Desk, type Planner } from "./run.ts";
-import { SpriteDesk } from "./sprite.ts";
+import { BridgeClient } from "../after-effects/ae.ts";
+import { askClaude, planWithClaude, prepare, type Cutter, type Desk, type Planner } from "../agent/run.ts";
+import { SpriteDesk } from "../agent/sprite.ts";
 
 export type State = "working" | "replace" | "done" | "failed";
 
@@ -56,7 +56,7 @@ export async function work(job: string, desk: Desk, cutUp: Cutter, plan: Planner
 }
 
 if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
-  const home = fileURLToPath(new URL("../out/panel/", import.meta.url));
+  const home = fileURLToPath(new URL("../../out/panel/", import.meta.url));
   const ae = new BridgeClient(true);
   let latest: [string, State, string[]] | null = null, beat = 0;
   /** Swapped in whole, so the panel never reads half a message. */

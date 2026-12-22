@@ -1,11 +1,11 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { checkAePath, type Layer, type Op } from "../app/ae.ts";
-import { DemoClient, demoLayers } from "../app/demo-rig.ts";
-import { findProp, scanRig, vector } from "../app/rig.ts";
-import { Session } from "../app/session.ts";
-import { createWalk } from "../app/gait.ts";
-import { PATHS, planWalk } from "../app/walk.ts";
+import { checkAePath, type Layer, type Op } from "../app/after-effects/ae.ts";
+import { DemoClient, demoLayers } from "../app/demo/demo-rig.ts";
+import { findProp, scanRig, vector } from "../app/rigged/rig.ts";
+import { Session } from "../app/rigged/session.ts";
+import { createWalk } from "../app/motion/gait.ts";
+import { PATHS, planWalk } from "../app/rigged/walk.ts";
 
 const rename = (names: Record<number, string>): Layer[] =>
   demoLayers().map((l) => ({ ...l, name: names[l.index] ?? l.name }));

@@ -3,10 +3,10 @@
 import { mkdirSync, writeFileSync } from "node:fs";
 import { dirname, resolve } from "node:path";
 import { pathToFileURL } from "node:url";
-import type { Layer } from "./ae.ts";
-import { readAep } from "./aep.ts";
+import type { Layer } from "../after-effects/ae.ts";
+import { readAep } from "../after-effects/aep.ts";
 import { scanRig } from "./rig.ts";
-import { createWalk, SIZES } from "./gait.ts";
+import { createWalk, SIZES } from "../motion/gait.ts";
 import { planWalk, type Plan } from "./walk.ts";
 
 /** Runs inside After Effects, so it has to be old-style JavaScript (ES3). */
