@@ -9,7 +9,7 @@ function setup(files: string[], answers: string[], { saved = false, animated = f
   const desk = {
     find: async () => ({ info: { sprites: files.map((file) => ({ file, savedGuide: guides.has(file) ? "Hero" : null })) } }),
     map: async (file: string) => { did.push(`map ${file}`); return { info: { comp: "Hero", layers: 12 } }; },
-    chosen: () => undefined, refused: () => undefined, forget: () => {}, startFresh: () => guides.clear(),
+    chosen: () => undefined, refused: () => undefined, verdict: () => undefined, forget: () => {}, startFresh: () => guides.clear(),
     animate: async (file: string, replace = false) => {
       if (animated && !replace) throw new Error("It is already animated. Ask the user before replacing that animation.");
       did.push(`walk ${file}${replace ? " replace" : ""}`);

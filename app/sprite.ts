@@ -1,12 +1,13 @@
 // What the agent can do with a sprite: find it, look at it, test a cutting guide, then map and animate it in After Effects.
 import { existsSync, mkdirSync, readdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
-import { basename, extname, join } from "node:path";
+import { basename, dirname, extname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { readArtwork, type Artwork } from "./ai-shapes.ts";
 import { animateScript, characterData, FIND_SPRITES, keyed, mapScript } from "./ae-sprite.ts";
 import type { Recipe } from "./cutout.ts";
 import { posesSvg, shapesIn, spriteSvg, toPng, walkSvg, type Area } from "./draw.ts";
 import { completeGuide, type Draft } from "./guide.ts";
+import type { Judge, Verdict } from "./judge.ts";
 import { checkPlan, planPoses, type MotionPlan } from "./motion.ts";
 
 const LIST_LIMIT = 200;
@@ -15,12 +16,15 @@ export interface Answer { info: object; image?: Buffer }
 export class SpriteDesk {
   private home: string;
   private drafts = new Map<string, { recipe: Recipe; file: string }>();
-  private plans = new Map<string, { plan: MotionPlan; file: string }>();
+  private plans = new Map<string, { plan: MotionPlan; file: string; verdict: Verdict | null }>();
+  private judge?: Judge;
   private run: (code: string) => Promise<any>;
   /** run sends a script to After Effects. */
-  constructor(run: (code: string) => Promise<any>, home = process.env.GOTMOTION_FILES ?? fileURLToPath(new URL("..", import.meta.url))) {
+  /** judge scores each motion that passes the mechanics check. Without one, the animator judges its own work. */
+  constructor(run: (code: string) => Promise<any>, home = process.env.GOTMOTION_FILES ?? fileURLToPath(new URL("..", import.meta.url)), judge?: Judge) {
     this.run = run;
     this.home = home;
+    this.judge = judge;
   }
 
   /** Cuts are kept only for the current job, so Claude cuts every character fresh instead of reusing an old guide. */
@@ -106,7 +110,7 @@ export class SpriteDesk {
   /** Leaves a copy of a picture the user can open, because they can't always see pictures in the chat. */
   private keep(name: string, image: Buffer): string {
     const picture = join(this.home, "out", name);
-    mkdirSync(join(this.home, "out"), { recursive: true });
+    mkdirSync(dirname(picture), { recursive: true });
     writeFileSync(picture, image);
     return picture;
   }
@@ -125,8 +129,8 @@ export class SpriteDesk {
     };
   }
 
-  /** Checks a motion plan's mechanics, then draws it. Changes nothing in After Effects. */
-  testMotion(file: string, plan: MotionPlan): Answer {
+  /** Checks a motion plan's mechanics, draws it, and has the judge score it. Changes nothing in After Effects. */
+  async testMotion(file: string, plan: MotionPlan): Promise<Answer> {
     const recipe = this.saved(file);
     if (!recipe) throw new Error("There is no cutting guide for this sprite yet.");
     const problems = checkPlan(recipe, plan);
@@ -134,8 +138,15 @@ export class SpriteDesk {
     const { poses, frames } = planPoses(recipe, plan);
     const image = toPng(posesSvg(this.open(file), recipe, poses, frames));
     const planId = `plan-${this.plans.size + 1}`;
-    this.plans.set(planId, { plan, file });
-    return { info: { planId, picture: this.keep("motion-preview.png", image), next: "Judge the picture as an animator. Does it read as the action, with weight and personality? Fix and test again if not." }, image };
+    // Each plan keeps its own picture, so the judge reads exactly the one it is scoring.
+    const picture = this.keep(join("judge", `${planId}.png`), image);
+    this.keep("motion-preview.png", image);
+    const verdict = this.judge ? await this.judge(picture, plan.action) : null;
+    this.plans.set(planId, { plan, file, verdict });
+    const next = verdict
+      ? `A separate judge scored it ${verdict.overall}/10. Fix its flaw if you agree, and test again. Choose the plan with the best score unless you have a clear reason not to.`
+      : "Judge the picture as an animator. Does it read as the action, with weight and personality? Fix and test again if not.";
+    return { info: { planId, picture, ...(verdict && { judge: verdict }), next }, image };
   }
 
   private get choice() { return join(this.home, "out", "motion-choice.json"); }
@@ -149,7 +160,7 @@ export class SpriteDesk {
 
   /** Picks the plan to animate. The worker reads it once the agent is done. */
   choose(file: string, planId: string): Answer {
-    const found = { plan: this.plan(file, planId), file };
+    const found = { plan: this.plan(file, planId), file, verdict: this.plans.get(planId)!.verdict };
     mkdirSync(join(this.home, "out"), { recursive: true });
     writeFileSync(this.choice, JSON.stringify(found));
     return { info: { chosen: planId, next: "Done. Stop here: the animation is added for you." } };
@@ -162,7 +173,7 @@ export class SpriteDesk {
     return { info: { next: "Done. Stop here: the user will see your reason." } };
   }
 
-  private read(file: string): { plan?: MotionPlan; refused?: { reason: string; missing: string[] } } {
+  private read(file: string): { plan?: MotionPlan; verdict?: Verdict | null; refused?: { reason: string; missing: string[] } } {
     if (!existsSync(this.choice)) return {};
     const found = JSON.parse(readFileSync(this.choice, "utf8"));
     return found.file === file ? found : {};
@@ -170,6 +181,9 @@ export class SpriteDesk {
 
   /** The plan the agent chose for this file, if any. */
   chosen(file: string): MotionPlan | undefined { return this.read(file).plan; }
+
+  /** The judge's verdict on the chosen plan, if it gave one. */
+  verdict(file: string): Verdict | undefined { return this.read(file).verdict ?? undefined; }
 
   /** Why the agent said this file can't do the action, if it did. */
   refused(file: string): { reason: string; missing: string[] } | undefined { return this.read(file).refused; }
