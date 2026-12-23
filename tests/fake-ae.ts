@@ -2,7 +2,7 @@
 import assert from "node:assert/strict";
 import { runInNewContext } from "node:vm";
 
-export function fakeAe({ refuse = "", file = "C:/4221448_2234581.ai", width = 750, height = 500 } = {}) {
+export function fakeAe({ refuse = "", file = "C:/stick.ai", width = 750, height = 500 } = {}) {
   class Prop {
     data: any = null; times: number[] = []; expression = ""; kids: Record<string, Prop> = {}; added: Prop[] = [];
     name = ""; maskMode = 0;
@@ -37,7 +37,7 @@ export function fakeAe({ refuse = "", file = "C:/4221448_2234581.ai", width = 75
       project: { importFile() { const f = new FootageItem(); items.push(f); return f; }, get numItems() { return items.length; }, item: (i: number) => items[i - 1], items: { addComp(n: string) { const c = new CompItem(n); items.push(c); return c; } } },
     },
     FootageItem, CompItem, File, ImportOptions: class {}, Shape: class {},
-    MaskMode: { ADD: 1, INTERSECT: 2 }, KeyframeInterpolationType: { BEZIER: 1 },
+    MaskMode: { ADD: 1, INTERSECT: 2 }, KeyframeInterpolationType: { BEZIER: 1, HOLD: 2 },
   })));
   return { run, items, comps: () => items.filter((i) => i instanceof CompItem) as CompItem[] };
 }

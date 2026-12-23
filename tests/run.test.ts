@@ -1,77 +1,78 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { progress, run } from "../src/run.ts";
-import { work } from "../src/worker.ts";
+import { betterLimits, progress, readNote, readResults } from "../app/agent/run.ts";
+import { work } from "../app/panel/worker.ts";
 
-function setup(files: string[], answers: string[], { saved = false, animated = false } = {}) {
-  const said: string[] = [], did: string[] = [];
+function setup(files: string[], { saved = false, animated = false } = {}) {
+  const did: string[] = [];
   const guides = new Set(saved ? files : []);
   const desk = {
     find: async () => ({ info: { sprites: files.map((file) => ({ file, savedGuide: guides.has(file) ? "Hero" : null })) } }),
     map: async (file: string) => { did.push(`map ${file}`); return { info: { comp: "Hero", layers: 12 } }; },
-    animate: async (file: string, _: "walk", replace = false) => {
+    chosen: () => undefined, refused: () => undefined, verdict: () => undefined, forget: () => {}, startFresh: () => guides.clear(), last: () => undefined, remember: () => {}, review: async () => null,
+    animate: async (file: string, replace = false) => {
       if (animated && !replace) throw new Error("It is already animated. Ask the user before replacing that animation.");
       did.push(`walk ${file}${replace ? " replace" : ""}`);
       return { info: {} };
     },
   };
-  const go = (works = true) => run(desk, async (file) => { did.push(`cut ${file}`); if (works) guides.add(file); }, {
-    say: (t) => said.push(t),
-    ask: async () => { assert.ok(answers.length, "asked too many questions"); return answers.shift()!; },
-  });
-  const job = async (replace: string) => {
+  const job = async (kind: string, replace = "keep", works = true) => {
     let end = "";
-    await work(`j1\nwalk\n${replace}\n${files[0]}`, desk, async (file) => { did.push(`cut ${file}`); guides.add(file); }, (id, state, steps) => { end = `${id} ${state} ${steps.join("\n")}`; });
+    await work(`j1\n${kind}\nwalk\n${replace}\n${files[0]}`, desk, async (file) => { did.push(`cut ${file}`); if (works) guides.add(file); return { note: "Great for waving.", ideas: ["wave"] }; }, async () => { throw new Error("plain walk never asks Claude"); }, (id, state, lines, ideas = []) => { end = `${id} ${state} ${lines.join("\n")} [${ideas}]`; });
     return end;
   };
-  return { go, job, did, said: () => said.join("\n") };
+  return { job, did };
 }
 
-test("pick a file, cut it up, name the animation, done", async () => {
-  const t = setup(["C:\\a\\one.ai", "C:\\a\\two.ai"], ["9", "two", "2", "jump", "Walk please"]);
-  await t.go();
-  assert.deepEqual(t.did, ["cut C:\\a\\two.ai", "map C:\\a\\two.ai", "walk C:\\a\\two.ai"]);
-  assert.match(t.said(), /1\. one\.ai\n {2}2\. two\.ai/);
-  assert.match(t.said(), /number from 1 to 2[^]*can't do that one yet[^]*Done/);
-});
-
-test("says so when there is nothing to animate", async () => {
-  const t = setup([], []);
-  await t.go();
-  assert.deepEqual(t.did, []);
-  assert.match(t.said(), /No sprite sheets found/);
-});
-
-test("reuses earlier cuts, and asks before replacing an animation", async () => {
-  const keep = setup(["a.ai"], ["1", "walk", "n"], { saved: true, animated: true });
-  await keep.go();
-  assert.deepEqual(keep.did, ["map a.ai"]);
-  const swap = setup(["a.ai"], ["1", "walk", "y"], { saved: true, animated: true });
-  await swap.go();
-  assert.deepEqual(swap.did, ["map a.ai", "walk a.ai replace"]);
-});
-
 test("stops if the cutting agent didn't finish", async () => {
-  const t = setup(["a.ai"], ["1"]);
-  await assert.rejects(t.go(false), /couldn't cut this one up/);
+  const t = setup(["a.ai"]);
+  assert.match(await t.job("cut", "keep", false), /^j1 failed [^]*couldn't cut this one up/);
   assert.deepEqual(t.did, ["cut a.ai"]);
 });
 
 test("shows the agent's work in plain words", () => {
   const seen = { tests: 0 };
-  const line = (name: string, input = {}) => JSON.stringify({ type: "assistant", message: { content: [{ type: "tool_use", name: `mcp__gotmotion__${name}`, input }] } });
+  const line = (name: string, input = {}) => [{ name, input }];
   assert.match(progress(line("look_at_sprite"), seen)!, /Studying/);
   assert.match(progress(line("test_cutting_guide"), seen)!, /Testing the cuts/);
   assert.match(progress(line("test_cutting_guide"), seen)!, /testing again \(2\)/);
-  assert.equal(progress("not json", seen), null);
+  assert.equal(progress([], seen), null);
 });
 
-test("the panel's worker does the whole job without asking anything", async () => {
-  const t = setup(["a.ai"], []);
-  assert.match(await t.job("keep"), /^j1 done [^]*Done/);
-  assert.deepEqual(t.did, ["cut a.ai", "map a.ai", "walk a.ai"]);
-  const old = setup(["a.ai"], [], { saved: true, animated: true });
-  assert.match(await old.job("keep"), /^j1 replace /);
-  assert.deepEqual(old.did, ["map a.ai"]);
-  assert.match(await old.job("replace"), /^j1 done /);
+test("cutting and animating are separate jobs, and animating uses the cut you saw", async () => {
+  const t = setup(["a.ai"]);
+  assert.match(await t.job("cut"), /^j1 done [^]*12 moving parts[^]*Great for waving\. \[wave\]$/);
+  assert.deepEqual(t.did, ["cut a.ai", "map a.ai"], "nothing is animated yet");
+  assert.match(await t.job("animate"), /^j1 done /);
+  assert.deepEqual(t.did.slice(2), ["map a.ai", "walk a.ai"], "it isn't cut a second time");
+  await t.job("cut");
+  assert.equal(t.did.filter((d) => d === "cut a.ai").length, 2, "asking for a cut always cuts fresh");
+  assert.match(await t.job("walk"), /^j1 failed [^]*older version/);
+});
+
+test("asks before replacing an animation", async () => {
+  const t = setup(["a.ai"], { saved: true, animated: true });
+  assert.match(await t.job("animate"), /^j1 replace /);
+  assert.match(await t.job("animate", "replace"), /^j1 done /);
+});
+
+test("reads what the agent says about the character", () => {
+  assert.deepEqual(readNote("Mapped it.\n**NOTE:** Clear side view. It can't turn around.\nTRY: Wave, jump | , look up."), { note: "Clear side view. It can't turn around.", ideas: ["wave", "jump", "look up"] });
+  assert.deepEqual(readNote("All done."), { note: "", ideas: [] });
+});
+
+test("knows when the agent is done without waiting for its last words", () => {
+  const answer = (text: string, is_error = false) => readResults([{ type: "tool_result", tool_use_id: "t", is_error, content: [{ type: "text", text }] }]).final;
+  assert.equal(answer(JSON.stringify({ planId: "plan-1", final: true })), true);
+  assert.equal(answer(JSON.stringify({ planId: "plan-1", next: "not final" })), false);
+  assert.equal(answer(JSON.stringify({ final: true }), true), false);
+  assert.equal(answer("final"), false);
+});
+
+test("improving aims to beat the old score, or to follow the user's change", () => {
+  const last = (overall: number) => ({ action: "wave", plan: { action: "wave", frames: 24, loop: true, keys: [] }, verdict: { readable: 5, weight: 5, appeal: 5, polish: 5, overall, flaw: "x", strength: "y" } });
+  assert.deepEqual(betterLimits({ last: last(6), note: "" }), { tries: 2, good: 7 });
+  assert.deepEqual(betterLimits({ last: last(10), note: "" }), { tries: 2, good: 10 });
+  assert.deepEqual(betterLimits({ last: last(6), note: "faster" }), { tries: 2, good: 6 });
+  assert.deepEqual(betterLimits({ last: { ...last(6), verdict: null }, note: "" }), { tries: 2, good: 6 });
 });

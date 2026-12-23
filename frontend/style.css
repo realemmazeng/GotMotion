@@ -1,0 +1,56 @@
+/* Change the look here. These colours and sizes are used everywhere below. */
+:root {
+  --window: #2b2138;
+  --title: #ffc2db;
+  --status: #ccbdeb;
+  --bot: #43355a;
+  --bot-text: #f6f0ff;
+  --you: #ff9ec4;
+  --you-text: #331f47;
+  --idea: #c9b5f7;
+  --idea-over: #e0d1ff;
+  --send: #ff9ec4;
+  --send-over: #ffbad6;
+  --box: #3a2d4e;
+  --round: 16px;
+  --font: "Segoe UI", system-ui, sans-serif;
+}
+
+* { box-sizing: border-box; }
+[hidden] { display: none !important; }
+html, body { height: 100%; margin: 0; }
+body { display: flex; flex-direction: column; background: var(--window); color: var(--bot-text); font: 14px/1.45 var(--font); }
+
+header { display: flex; align-items: center; gap: 12px; padding: 12px 16px 4px; }
+#mascot { flex: none; width: 76px; height: 76px; }
+#mascot svg { width: 100%; height: 100%; }
+#mascot.working { animation: bob 1s ease-in-out infinite; }
+h1 { margin: 0; color: var(--title); font-size: 20px; line-height: 1.2; }
+#status { margin: 2px 0 0; color: var(--status); }
+
+#messages { flex: 1; min-height: 0; overflow-y: auto; padding: 8px 16px; display: flex; flex-direction: column; gap: 8px; }
+.message { flex: none; max-width: 86%; padding: 9px 13px; border-radius: var(--round); white-space: pre-wrap; overflow-wrap: anywhere; animation: pop .2s ease-out; }
+.bot { align-self: flex-start; background: var(--bot); border-bottom-left-radius: 4px; }
+.you { align-self: flex-end; background: var(--you); color: var(--you-text); border-bottom-right-radius: 4px; }
+.message img { display: block; width: 100%; margin-top: 8px; border-radius: 10px; }
+
+#ideas { display: flex; flex-wrap: wrap; gap: 8px; padding: 4px 16px; }
+button { border: 0; border-radius: 999px; padding: 8px 15px; font: inherit; font-weight: 600; color: var(--you-text); cursor: pointer; transition: background .15s, transform .1s; }
+button:active { transform: scale(.96); }
+button:focus-visible, input:focus-visible { outline: 2px solid var(--title); outline-offset: 2px; }
+#ideas button { background: var(--idea); max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+#ideas button:hover { background: var(--idea-over); }
+
+form { display: flex; gap: 8px; padding: 8px 16px 16px; }
+input { flex: 1; min-width: 0; border: 0; border-radius: 999px; padding: 9px 15px; background: var(--box); color: inherit; font: inherit; }
+input::placeholder { color: var(--status); opacity: .75; }
+#send { background: var(--send); }
+#send:hover { background: var(--send-over); }
+:disabled { opacity: .45; cursor: default; }
+
+::-webkit-scrollbar { width: 8px; }
+::-webkit-scrollbar-thumb { background: var(--bot); border-radius: 8px; }
+
+@keyframes pop { from { opacity: 0; transform: translateY(6px); } }
+@keyframes bob { 50% { transform: translateY(-4px); } }
+@media (prefers-reduced-motion: reduce) { * { animation: none !important; transition: none !important; } }

@@ -15,6 +15,7 @@ Adobe After Effects Auto-Save/
 
 # Generated After Effects scripts
 out/
+frontend/generated/
 
 # Artwork that isn't ours to share
 *.ai

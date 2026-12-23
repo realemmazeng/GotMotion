@@ -1,0 +1,33 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>GotMotion</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <header>
+    <div id="mascot" aria-hidden="true"></div>
+    <div>
+      <h1>GotMotion</h1>
+      <p id="status" role="status">Ready when you are!</p>
+    </div>
+  </header>
+
+  <main id="messages" aria-live="polite"></main>
+
+  <div id="ideas"></div>
+  <form id="form">
+    <input id="input" autocomplete="off" placeholder="Type a message" aria-label="Message">
+    <button id="send">Send</button>
+  </form>
+
+  <!-- Made by "npm run panel". Everything else in this folder is yours to edit. -->
+  <script src="generated/shared.js"></script>
+  <script src="chat.js"></script>
+  <script src="after-effects.js"></script>
+  <script src="pretend.js"></script>
+  <script src="view.js"></script>
+</body>
+</html>
