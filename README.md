@@ -12,8 +12,7 @@ Both jobs can be automated. GotMotion can look at the artwork to decide where to
 
 ## Demo 
 
-https://github.com/user-attachments/assets/a5ced046-b95e-4a1e-b646-8c2a00a08621
-
+https://github.com/user-attachments/assets/7848d508-f4a4-4420-9c5d-f2ea455cb638
 
 ## What GotMotion does
 
