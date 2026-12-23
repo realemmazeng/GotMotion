@@ -97,8 +97,6 @@ GotMotion skips the first look and starts from your note. The judge still scores
 
 - The panel runs on Windows only.
 - Characters move on the spot: no travelling across the screen, and no squash and stretch.
-- Faces are one drawing, so expressions can't change.
-- GotMotion judges a drawn preview, not the final render from After Effects.
 
 ## Instructions
 
