@@ -10,6 +10,8 @@ Someone has to chop up sprites, layer them, place the joints and then keyframe e
 
 Both jobs can be automated. GotMotion can look at the artwork to decide where to chop it, then figure out how the character should move.
 
+(After Effects 2027 (version 27.0) still cannot natively slice a flat character sheet into rigged body parts.)
+
 ## Demo 
 
 https://github.com/user-attachments/assets/7848d508-f4a4-4420-9c5d-f2ea455cb638
