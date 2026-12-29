@@ -63,7 +63,7 @@
         ideas = result.ideas.length ? result.ideas : ["walk", "wave", "jump"];
         return askAction(`${result.text}\n\nWhat should it do? If a part looks wrong, type "cut it again".`, result.picture);
       }
-      if (result.state === "done") { animated = true; if (kind === "animate") polish = action !== "walk"; }
+      if (result.state === "done") { animated = true; if (kind === "animate") polish = true; }
       askAction(`${result.text}\n\n${polish ? "I can make it better, or tell me a new action to replace it." : animated ? "Want another? A new action replaces this one." : "What else should it do?"}`, result.picture);
     }
     function cut() {
@@ -72,7 +72,7 @@
       return work("cut", "keep");
     }
     function animate(old) {
-      bot(action === "walk" ? "Adding a walk. This one is quick." : `Working on "${action}". You'll see a first version in under a minute.`);
+      bot(`Working on "${action}". You'll see a first version in under a minute.`);
       return work("animate", old);
     }
 
@@ -98,7 +98,7 @@
       if (/^(re-?cut|cut)( (it|him|her|them))?( up)?( again)?$/.test(text)) return cut();
       const change = words.improve(raw);
       if (stage === "action" && change !== null) {
-        if (!polish) return bot(animated ? 'The built-in walk is always the same. Type something like "happy walk" and I\'ll make one I can improve.' : "There's nothing to improve yet. Tell me an action first.");
+        if (!polish) return bot(animated ? "I can only improve an animation I just made. Tell me an action, and I'll make a new one." : "There's nothing to improve yet. Tell me an action first.");
         bot(change ? "OK, I'll change that. This takes about a minute." : "I'll ask the judge what to improve, then fix it. This takes about a minute.");
         return work("better", "again", change);
       }

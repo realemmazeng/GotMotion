@@ -172,9 +172,9 @@ server.registerTool("cant_animate", {
 }, (a) => show(() => sprites.cantAnimate(a.file, a.reason, a.missing)));
 
 server.registerTool("animate_character", {
-  description: "Animate a mapped character in After Effects and check the keyframes. Without a planId it does the regular walk.",
-  inputSchema: { file, planId: z.string().optional().describe("From test_motion"), replace },
+  description: "Animate a mapped character in After Effects with a tested plan, and check the keyframes.",
+  inputSchema: { file, planId: z.string().describe("From test_motion"), replace },
   annotations: { destructiveHint: true },
-}, (a) => show(() => sprites.animate(a.file, a.replace, a.planId ? sprites.plan(a.file, a.planId) : undefined)));
+}, (a) => show(() => sprites.animate(a.file, a.replace, sprites.plan(a.file, a.planId))));
 
 await server.connect(new StdioServerTransport());

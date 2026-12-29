@@ -60,7 +60,7 @@ test("the web chat offers to make its own animations better", async () => {
   await p.chat.open();
   await p.chat.hear("yes");
   await p.chat.hear("walk");
-  assert.deepEqual(p.offers(), ["wave", "Another character"], "the built-in walk can't be improved");
+  assert.deepEqual(p.offers(), ["Make it better", "wave", "Another character"], "a walk can be improved too");
   await p.chat.hear("wave");
   assert.deepEqual(p.offers(), ["Make it better", "wave", "Another character"]);
   await p.chat.hear("Make it better");

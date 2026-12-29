@@ -2,14 +2,16 @@ import assert from "node:assert/strict";
 import { test } from "node:test";
 import { betterLimits, progress, readNote, readResults } from "../app/agent/run.ts";
 import { work } from "../app/panel/worker.ts";
+import type { MotionPlan } from "../app/motion/motion.ts";
 
 function setup(files: string[], { saved = false, animated = false } = {}) {
   const did: string[] = [];
   const guides = new Set(saved ? files : []);
+  let choice: MotionPlan | undefined;
   const desk = {
     find: async () => ({ info: { sprites: files.map((file) => ({ file, savedGuide: guides.has(file) ? "Hero" : null })) } }),
     map: async (file: string) => { did.push(`map ${file}`); return { info: { comp: "Hero", layers: 12 } }; },
-    chosen: () => undefined, refused: () => undefined, verdict: () => undefined, forget: () => {}, startFresh: () => guides.clear(), last: () => undefined, remember: () => {}, review: async () => null,
+    chosen: () => choice, refused: () => undefined, verdict: () => undefined, forget: () => { choice = undefined; }, startFresh: () => guides.clear(), last: () => undefined, remember: () => {}, review: async () => null,
     animate: async (file: string, replace = false) => {
       if (animated && !replace) throw new Error("It is already animated. Ask the user before replacing that animation.");
       did.push(`walk ${file}${replace ? " replace" : ""}`);
@@ -18,7 +20,7 @@ function setup(files: string[], { saved = false, animated = false } = {}) {
   };
   const job = async (kind: string, replace = "keep", works = true) => {
     let end = "";
-    await work(`j1\n${kind}\nwalk\n${replace}\n${files[0]}`, desk, async (file) => { did.push(`cut ${file}`); if (works) guides.add(file); return { note: "Great for waving.", ideas: ["wave"] }; }, async () => { throw new Error("plain walk never asks Claude"); }, (id, state, lines, ideas = []) => { end = `${id} ${state} ${lines.join("\n")} [${ideas}]`; });
+    await work(`j1\n${kind}\nwalk\n${replace}\n${files[0]}`, desk, async (file) => { did.push(`cut ${file}`); if (works) guides.add(file); return { note: "Great for waving.", ideas: ["wave"] }; }, async (_, action) => { choice = { action, frames: 24, loop: true, keys: [{ at: 0 }] }; }, (id, state, lines, ideas = []) => { end = `${id} ${state} ${lines.join("\n")} [${ideas}]`; });
     return end;
   };
   return { job, did };

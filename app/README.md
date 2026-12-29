@@ -5,7 +5,7 @@ Everything that runs when you use GotMotion, grouped by job.
 - `panel/`: the worker that does each job, the simpler chat window, the mascot and sounds, and the script that installs the web panel. The web panel itself is in `../frontend/`.
 - `agent/`: the tools GotMotion's agent uses, the runs that cut and animate through the Claude API (`api.ts` reads the key), and the judge that scores each motion.
 - `cutting/`: reading an `.ai` drawing and cutting it into joined limbs.
-- `motion/`: the formula walk, and checking the agent's motion plans.
+- `motion/`: the formula walk (for checking cuts, and for rigged characters), and checking the agent's motion plans.
 - `after-effects/`: talking to After Effects, and the scripts that build and keyframe the character there.
 - `rigged/`: the walk for characters that are already rigged in After Effects.
 - `demo/`: a made-up character and a fake After Effects, so it runs anywhere.

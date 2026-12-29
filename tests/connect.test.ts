@@ -186,7 +186,7 @@ test("tries again when Windows doesn't start the worker, but never once it has a
   assert.equal(q.launched.length, 1);
 });
 
-test("offers to make its own animations better, but not the built-in walk", () => {
+test("offers to make its own animations better, walks included", () => {
   const p = open();
   p.type("yes");
   p.status("done", 1, "Cut.", "wave|jump|cheer");
@@ -194,9 +194,7 @@ test("offers to make its own animations better, but not the built-in walk", () =
   assert.match(p.last(), /nothing to improve yet/);
   p.type("walk");
   p.status("done", 1, "Done!");
-  assert.deepEqual(p.offers(), ["wave", "jump", "cheer", "Another character"]);
-  p.type("better");
-  assert.match(p.last(), /built-in walk[^]*"happy walk"/);
+  assert.equal(p.offers()[0], "Make it better");
   p.type("wave");
   p.status("done", 1, "Done!");
   assert.deepEqual(p.offers(), ["Make it better", "wave", "jump", "Another character"]);

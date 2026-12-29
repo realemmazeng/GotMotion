@@ -38,7 +38,7 @@
           // Read whether it ended first: its last message is always written before that.
           const over = ended, [job, state, , ideas, ...text] = status();
           if (job === id && state !== "working") {
-            // The cut and motion tests leave a picture behind. Plain "walk" doesn't make one.
+            // The cut and motion tests leave a picture behind.
             const picture = path.join(root, "out", kind === "cut" ? "preview.png" : "motion-preview.png");
             return { state, text: text.join("\n"), ideas: ideas ? ideas.split("|") : [], picture: state === "done" && time(picture) >= began ? `file:///${encodeURI(picture.replace(/\\/g, "/"))}?${id}` : undefined };
           }

@@ -39,7 +39,6 @@ Every limb is a normal masked layer with normal keyframes, so you can edit anyth
 | Cutting a character | 45 to 80 seconds | 2 test cuts |
 | A new animation | 25 to 40 seconds | 1, the first that passes the checks |
 | Make it better | 45 to 70 seconds | 2, stopping at the first that beats the old score |
-| Plain `walk` | a few seconds | uses a formula, no judge |
 
 Times are from a few test runs on two characters.
 
@@ -52,7 +51,6 @@ flowchart LR
     P["Pick a character<br/>in the chat"] --> C["GotMotion cuts it<br/>and finds spare hands"]
     C --> A["See the cut, then<br/>type an action"]
     A --> F["GotMotion plans<br/>the motion"]
-    A -- "plain walk" --> L
     F --> G["Code checks and<br/>fixes small slips"]
     G --> L["Watch it in<br/>After Effects"]
     L -- "make it better" --> J["Judge names the<br/>biggest flaw"]
@@ -69,7 +67,6 @@ flowchart LR
 ```
 
 Grey is you, purple is GotMotion thinking, blue is code, and yellow is the judge.
-Plain "walk" uses a formula, so it skips the thinking.
 If the sprite is missing parts the action needs, the chat says what is missing instead.
 
 ## The judge

@@ -157,7 +157,7 @@ export const panelScript = (home: string): string => `
     start("cut", "", "keep");
   }
   function animate(old) {
-    bot(action === "walk" ? "Adding a walk. This one is quick." : "Working on \\"" + action + "\\". You'll see a first version in under a minute.");
+    bot("Working on \\"" + action + "\\". You'll see a first version in under a minute.");
     start("animate", action, old);
   }
   /** Turns sounds off or on. The worker looks for this file before it plays one. */
@@ -186,7 +186,7 @@ export const panelScript = (home: string): string => `
     if (/^(re-?cut|cut)( (it|him|her|them))?( up)?( again)?$/.test(text)) return cut();
     note = improve(raw);
     if (stage === "action" && note !== null) {
-      if (!polish) return bot(animated ? "The built-in walk is always the same. Type something like \\"happy walk\\" and I'll make one I can improve." : "There's nothing to improve yet. Tell me an action first.");
+      if (!polish) return bot(animated ? "I can only improve an animation I just made. Tell me an action, and I'll make a new one." : "There's nothing to improve yet. Tell me an action first.");
       bot(note ? "OK, I'll change that. This takes about a minute." : "I'll ask the judge what to improve, then fix it. This takes about a minute.");
       return start("better", note, "again");
     }
@@ -272,7 +272,7 @@ export const panelScript = (home: string): string => `
       ideas = found.length ? found : ["walk", "wave", "jump"];
       return askAction(text + "\\n\\nWhat should it do? Click one, or type anything. If a part looks wrong, type \\"cut it again\\".");
     }
-    if (state === "done") { animated = true; if (kind === "animate") polish = action !== "walk"; }
+    if (state === "done") { animated = true; if (kind === "animate") polish = true; }
     askAction(text + "\\n\\n" + (polish ? "I can make it better, or tell me a new action to replace it." : (animated ? "Want another? A new action replaces this one." : "What else should it do?")));
   }
   /** Status file: job, state, counter, suggestions, then the message. While working, the last line is the current step. */
