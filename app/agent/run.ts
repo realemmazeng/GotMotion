@@ -67,7 +67,7 @@ Call see_character first. Decide who this character is and how they would do thi
 First versions often have the same weak spots, so avoid them from the start: poses too small to read, only the arms moving while the torso and head
 stay stiff, no sink before a big move, everything arriving at once instead of the head and hands a little late, and the wrong hand showing.
 If the test lists problems, fix them and test again. The first version that passes is shown to the user. If the answer says "final", stop at once.
-Do not copy the regular walk: make choices for this character and this action.
+Make choices for this character and this action, even for something as common as a walk.
 If the action needs something this sprite doesn't have, such as a back view, separate face parts, a prop or a hand drawn apart from the arm,
 call cant_animate with the reason and what is missing, instead of choosing. Do your best version when the action only needs adapting, not when it would be unrecognisable.`;
 

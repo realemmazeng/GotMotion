@@ -11,11 +11,11 @@ import { SpriteDesk } from "../agent/sprite.ts";
 
 export type State = "working" | "replace" | "done" | "failed";
 
-/** Reads the action the user typed. Plain "walk" is the regular walk. Anything else, Claude animates. */
-export function readAction(typed: string): { action: string; regularWalk: boolean } {
+/** Reads the action the user typed. Claude animates all of them, walks included. */
+export function readAction(typed: string): string {
   const text = typed.trim().toLowerCase(), why = problem(text);
   if (why) throw new Error(why);
-  return { action: text, regularWalk: text === "walk" };
+  return text;
 }
 
 export type Report = (id: string, state: State, lines: string[], ideas?: string[]) => void;
@@ -41,7 +41,7 @@ export async function work(job: string, desk: Desk, cutUp: Cutter, plan: Planner
     }
     const last = kind === "better" ? desk.last(file) : undefined, note = typed ?? "";
     if (kind === "better" && !last) throw new Error("I don't have an animation to improve yet. Pick an action first.");
-    const { action, regularWalk } = last ? { action: last.action, regularWalk: false } : readAction(note);
+    const action = last ? last.action : readAction(note);
     say("Getting your character ready");
     // Uses the cut the user has just seen, and rebuilds its comp if they deleted it.
     await prepare(desk, async () => { throw new Error("I don't have the cuts for this character any more. Type \"cut it again\"."); }, file, () => {});
@@ -51,27 +51,24 @@ export async function work(job: string, desk: Desk, cutUp: Cutter, plan: Planner
       last.verdict = await desk.review(file, last);
       desk.remember(file, last);
     }
-    let motion;
-    if (!regularWalk) {
-      if (old !== "replace") desk.forget();
+    if (old !== "replace") desk.forget();
+    let motion = desk.chosen(file);
+    if (!motion) {
+      say(last ? `Making the ${action} better` : `Working out how to ${action}`);
+      await plan(file, action, say, last && { last, note });
       motion = desk.chosen(file);
-      if (!motion) {
-        say(last ? `Making the ${action} better` : `Working out how to ${action}`);
-        await plan(file, action, say, last && { last, note });
-        motion = desk.chosen(file);
-        const no = desk.refused(file);
-        if (no) throw new Error(`Can't animate "${action}" with this sprite. ${no.reason}${no.missing.length ? `\nMissing: ${no.missing.join(", ")}.` : ""}`);
-        if (!motion) throw new Error(`I couldn't work out a "${action}" for this character.`);
-      }
+      const no = desk.refused(file);
+      if (no) throw new Error(`Can't animate "${action}" with this sprite. ${no.reason}${no.missing.length ? `\nMissing: ${no.missing.join(", ")}.` : ""}`);
+      if (!motion) throw new Error(`I couldn't work out a "${action}" for this character.`);
     }
-    const verdict = regularWalk ? undefined : desk.verdict(file), before = last?.verdict?.overall;
+    const verdict = desk.verdict(file), before = last?.verdict?.overall;
     if (before && !note && verdict && verdict.overall <= before) {
       desk.forget();
       return end("done", `I tried again, but nothing beat the ${before}/10 you already have, so I kept that one. Tell me what to change, like "make it better: swing the arm higher".`);
     }
-    say(regularWalk ? "Animating the walk" : "Adding it to After Effects");
+    say("Adding it to After Effects");
     await desk.animate(file, !!last || old !== "keep", motion);
-    desk.remember(file, motion && { action, plan: motion, verdict: verdict ?? null });
+    desk.remember(file, { action, plan: motion, verdict: verdict ?? null });
     desk.forget();
     const score = verdict ? `\nThe judge gave it ${verdict.overall}/10${before ? `. It was ${before}/10 before` : ""}. What could be better: ${verdict.flaw}` : "";
     end("done", `Done! Press Space to watch it.${score}`);

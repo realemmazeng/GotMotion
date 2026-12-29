@@ -1,4 +1,4 @@
-// Typed actions: plain walk is the regular walk, any other action goes to Claude, and gibberish is stopped early.
+// Typed actions: every action goes to Claude, walks included, and gibberish is stopped early.
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import type { MotionPlan } from "../app/motion/motion.ts";
@@ -8,10 +8,10 @@ import { hint, improve, problem, wish } from "../app/panel/actions.ts";
 import { readAction, work } from "../app/panel/worker.ts";
 
 test("reads what the user typed", () => {
-  assert.deepEqual(readAction(" Walk "), { action: "walk", regularWalk: true });
-  assert.deepEqual(readAction("sneaky walk"), { action: "sneaky walk", regularWalk: false });
-  assert.deepEqual(readAction("happy dancing"), { action: "happy dancing", regularWalk: false });
-  assert.deepEqual(readAction("moonwalk"), { action: "moonwalk", regularWalk: false }, "unknown words still go to Claude");
+  assert.deepEqual(readAction(" Walk "), "walk");
+  assert.deepEqual(readAction("sneaky walk"), "sneaky walk");
+  assert.deepEqual(readAction("happy dancing"), "happy dancing");
+  assert.deepEqual(readAction("moonwalk"), "moonwalk", "unknown words still go to Claude");
   assert.throws(() => readAction("  "), { message: problem("")! }, "the panel and the worker say the same thing");
 });
 
@@ -65,7 +65,7 @@ test("any action is planned by Claude, then added", async () => {
   assert.deepEqual(t.did, ["map", "plan wave", "animate wave"]);
   const walk = setup();
   await walk.job("walk");
-  assert.deepEqual(walk.did, ["map", "walk"], "plain walk never asks Claude");
+  assert.deepEqual(walk.did, ["map", "plan walk", "animate walk"], "Claude plans a plain walk too");
 });
 
 test("says so when Claude finds no way to do it", async () => {
@@ -124,13 +124,13 @@ test("keeps the old motion when nothing beats it, unless the user asked for a ch
   assert.equal(t.did.at(-1), "animate wave");
 });
 
-test("only Claude's own animations can be made better", async () => {
+test("any animation can be made better, walks included", async () => {
   const t = setup();
   assert.match(await t.job("", "again", "plan", "better"), /^j1 failed [^]*Pick an action first/);
   await t.job("wave");
   assert.equal(t.now()!.action, "wave");
   await t.job("walk");
-  assert.equal(t.now(), undefined, "the regular walk has no plan");
+  assert.equal(t.now()!.action, "walk");
 });
 
 test("the judge only looks when someone wants a better version, and only once", async () => {
